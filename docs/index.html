@@ -1,0 +1,1239 @@
+<!doctype html>
+<html lang="ko" data-vault="gold">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="메이플스토리 골드리치의 비밀금고: 예측 커트라인과 덜 겹치는 번호 15개를 한 번에 뽑습니다.">
+<meta name="color-scheme" content="dark">
+<title>골드리치의 비밀금고 번호 뽑기</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --ink:#11141b; --plate:#191e28; --plate2:#212836; --seam:#2d3545; --paper:#ece8df; --fog:#9aa3b4;
+  --acc:#e6b84f; --acc-deep:#a87b1c; --acc-ink:#1b1403; --acc-soft:rgba(230,184,79,.13); --acc-mid:rgba(230,184,79,.36);
+  --ok:#6fd3a0; --bad:#f08a78;
+  --num:Bahnschrift,"DIN Alternate","DIN Condensed","Roboto Condensed","Arial Narrow",sans-serif;
+  --ui:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",sans-serif;
+}
+html[data-vault="dia"]{
+  --acc:#8fd0f5; --acc-deep:#3f8fbe; --acc-ink:#04141d; --acc-soft:rgba(143,208,245,.12); --acc-mid:rgba(143,208,245,.34);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ink);color:var(--paper);font:16px/1.6 var(--ui);word-break:keep-all;overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+
+/* 머리 */
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;padding-top:26px;padding-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}
+.dial{width:30px;height:30px;border-radius:50%;border:2px solid var(--acc);position:relative;flex:none;
+  background:repeating-conic-gradient(var(--acc-deep) 0 3deg,transparent 3deg 30deg)}
+.dial::after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--ink);border:2px solid var(--acc)}
+h1{font-size:19px;line-height:1.3;margin:0;font-weight:700}
+.tabs{display:flex;border:1px solid var(--seam);border-radius:8px;overflow:hidden}
+.tabs button{background:transparent;border:0;padding:10px 22px;font-weight:700;color:var(--fog);min-width:120px}
+.tabs button + button{border-left:1px solid var(--seam)}
+.tabs button[aria-selected="true"]{background:var(--acc);color:var(--acc-ink)}
+
+/* 요약 */
+#summary{padding-top:14px;padding-bottom:26px}
+.sum-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px 24px}
+.sum-round{margin:0;color:var(--fog);font-size:15px}
+.sum-prize{margin:2px 0 0;font-size:26px;line-height:1.25;font-weight:800}
+.badge{display:inline-block;vertical-align:middle;margin-left:10px;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:700;
+  background:var(--acc-soft);color:var(--acc);border:1px solid var(--acc-deep)}
+.badge.plain{color:var(--fog);border-color:var(--seam);background:transparent}
+.deadline{text-align:right;color:var(--fog);font-size:14px}
+.deadline strong{display:block;color:var(--paper);font:700 22px/1.2 var(--num);font-variant-numeric:tabular-nums}
+.cut{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-top:20px}
+.cut-label{color:var(--fog);font-size:15px}
+.cut-num{font:700 54px/1 var(--num);color:var(--acc);font-variant-numeric:tabular-nums}
+.cut-int{color:var(--fog);font-size:15px;display:flex;flex-wrap:wrap;gap:0 18px}
+.cut-int span{white-space:nowrap}
+.cut-int b{color:var(--paper);font-weight:600}
+.ruler{position:relative;height:78px;margin-top:14px}
+.ruler .track{position:absolute;left:0;right:0;top:26px;height:22px;background:#151a23;border:1px solid var(--seam);border-radius:3px;overflow:hidden}
+.ruler .b80,.ruler .b50,.ruler .herd{position:absolute;top:0;bottom:0}
+.ruler .b80{background:var(--acc-soft)}
+.ruler .b50{background:var(--acc-mid)}
+.ruler .herd{background:repeating-linear-gradient(135deg,rgba(240,138,120,.7) 0 2px,transparent 2px 6px)}
+.ruler .mid{position:absolute;top:20px;height:34px;width:2px;margin-left:-1px;background:var(--acc)}
+.ruler .pin{position:absolute;top:11px;width:0;height:0;margin-left:-4px;border-left:4px solid transparent;border-right:4px solid transparent;border-top:9px solid var(--paper)}
+.ruler .pin::after{content:"";position:absolute;left:-.5px;top:0;width:1px;height:37px;background:rgba(236,232,223,.5)}
+.ruler .pin.done{border-top-color:var(--ok)}
+.ruler .pin.done::after{background:rgba(111,211,160,.5)}
+.ruler .lab{position:absolute;top:56px;transform:translateX(-50%);font:13px var(--num);color:var(--fog);white-space:nowrap}
+.ruler .lab.c{color:var(--acc)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;margin:2px 0 0;padding:0;list-style:none;color:var(--fog);font-size:13px}
+.legend i{display:inline-block;width:14px;height:10px;margin-right:6px;vertical-align:-1px;border-radius:2px}
+.legend .k50{background:var(--acc-mid)} .legend .k80{background:var(--acc-soft);border:1px solid var(--seam)}
+.legend .kh{background:repeating-linear-gradient(135deg,rgba(240,138,120,.8) 0 2px,transparent 2px 5px)}
+.legend .kp{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:9px solid var(--paper);border-radius:0;background:none}
+.mini{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 18px;margin-top:16px}
+.mini .cap{align-self:center;color:var(--fog);font-size:13.5px}
+.mini .mi{display:flex;align-items:flex-end;gap:6px}
+.mini .mi i{display:block;width:6px;border-radius:1px;background:var(--acc-deep)}
+.mini .mi span{display:flex;flex-direction:column;line-height:1.25}
+.mini .mi b{font:600 15px var(--num);font-variant-numeric:tabular-nums}
+.mini .mi small{color:var(--fog);font-size:12px}
+.notice{margin:14px 0 0;padding:10px 14px;border-left:3px solid var(--acc-deep);background:var(--acc-soft);font-size:14px;color:var(--paper)}
+.notice.stale{border-left-color:var(--bad);background:rgba(240,138,120,.1)}
+
+/* 뽑기 판 */
+.tray{background:var(--plate);border-top:1px solid var(--seam);border-bottom:1px solid var(--seam);padding-top:26px;padding-bottom:28px}
+h2{font-size:21px;line-height:1.3;margin:0 0 6px;font-weight:800}
+.sub{margin:0 0 16px;color:var(--fog);font-size:15px;max-width:62ch}
+.range{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:6px}
+.range label{font-size:15px;color:var(--fog);margin-right:4px}
+.range input{width:128px;padding:9px 11px;background:var(--ink);border:1px solid var(--seam);border-radius:6px;font-family:var(--num);font-size:17px}
+.range input::placeholder{color:#667086;font-family:var(--ui);font-size:15px}
+.hint{margin:0 0 14px;color:var(--fog);font-size:13.5px;min-height:1.6em}
+.hint.err{color:var(--bad)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.btn{border:1px solid var(--seam);background:var(--plate2);border-radius:8px;padding:11px 16px;font-weight:700;font-size:15.5px;line-height:1.3}
+.btn:hover{border-color:var(--acc-deep)}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);padding:13px 20px;font-size:16.5px}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.small{padding:7px 12px;font-size:14px;font-weight:600}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.warn{margin:0 0 12px;display:inline-block;padding:5px 12px;border-radius:6px;border:1px solid var(--bad);color:var(--bad);font-size:14px;font-weight:700}
+.tickets{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.ticket{position:relative;display:block;width:100%;padding:9px 12px 8px;text-align:left;background:linear-gradient(180deg,#252c3a,#1d2330);
+  border:1px solid var(--seam);border-radius:7px;overflow:hidden}
+.ticket::before,.ticket::after{content:"";position:absolute;bottom:29px;width:12px;height:12px;border-radius:50%;background:var(--plate);border:1px solid var(--seam)}
+.ticket::before{left:-7px} .ticket::after{right:-7px}
+.ticket:hover{border-color:var(--acc-deep)}
+.t-top{display:flex;justify-content:space-between;align-items:center;min-height:20px}
+.t-slot{font:12px var(--num);color:var(--fog)}
+.t-num{display:block;font:700 30px/1.15 var(--num);font-variant-numeric:tabular-nums;color:var(--paper);white-space:nowrap}
+.t-num .g{margin-left:.14em}
+.t-num.long{font-size:23px}
+.t-meta{display:flex;justify-content:space-between;gap:6px;margin-top:8px;padding-top:7px;border-top:1px dashed var(--seam);font-size:12.5px;color:var(--fog);white-space:nowrap}
+.t-meta .rho{color:var(--acc)}
+.t-meta .rho.hot{color:var(--bad)}
+.warn.herd{display:block;font-weight:600;line-height:1.5}
+.t-stamp{padding:0 5px;border:1.5px solid var(--ok);border-radius:3px;color:var(--ok);font-size:11px;line-height:1.45;font-weight:800;white-space:nowrap;
+  transform:rotate(-5deg) scale(0);transform-origin:center}
+.ticket[aria-pressed="true"]{background:#1a202a}
+.ticket[aria-pressed="true"] .t-num{color:#6f7a8f}
+.ticket[aria-pressed="true"] .t-stamp{transform:rotate(-5deg) scale(1);transition:transform .2s cubic-bezier(.3,1.7,.5,1)}
+.empty{margin:14px 0 0;padding:26px 16px;border:1px dashed var(--seam);border-radius:8px;color:var(--fog);text-align:center}
+.stats{display:flex;flex-wrap:wrap;gap:6px 34px;margin:18px 0 4px}
+.stats div{min-width:120px}
+.stats dt{font-size:13.5px;color:var(--fog)}
+.stats dd{margin:0;font:700 26px/1.2 var(--num);font-variant-numeric:tabular-nums}
+.stats dd small{font:400 13px var(--ui);color:var(--fog);margin-left:6px}
+.fine{margin:6px 0 0;color:var(--fog);font-size:13.5px;max-width:74ch}
+.actions2{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
+.done-count{margin-left:auto;color:var(--fog);font-size:14.5px}
+.done-count b{color:var(--ok);font:700 17px var(--num)}
+
+/* 아래 구역 */
+.sec{padding-top:34px;padding-bottom:6px}
+.sec + .sec{margin-top:22px;border-top:1px solid var(--seam)}
+.mform{display:grid;gap:10px;max-width:640px}
+.mform select,.mform textarea{width:100%;padding:10px 12px;background:var(--plate);border:1px solid var(--seam);border-radius:6px}
+.mform textarea{font-family:var(--num);font-size:17px;resize:vertical;min-height:84px}
+.mform textarea::placeholder{font-family:var(--ui);font-size:14.5px;color:#667086}
+.mform .row{display:flex;flex-wrap:wrap;gap:10px}
+.saved{margin-top:18px;display:grid;gap:14px}
+.saved-item{border:1px solid var(--seam);border-radius:8px;padding:12px 14px;background:var(--plate)}
+.saved-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.saved-head strong{font-size:16px}
+.saved-head .res{font-size:14.5px;color:var(--fog)}
+.saved-head .res.win{color:var(--ok);font-weight:700}
+.saved-head .btn{margin-left:auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none}
+.chips li{padding:2px 9px;border-radius:5px;border:1px solid var(--seam);font:15px var(--num);font-variant-numeric:tabular-nums}
+.chips li small{font:12px var(--ui);margin-left:6px;color:var(--fog)}
+.chips li.win{border-color:var(--ok);color:var(--ok);font-weight:700}
+.chips li.win small{color:var(--ok)}
+.chips li.dup{color:#b9c0cc}
+.chips li.over{color:#7b8496;border-style:dashed}
+.chart{display:flex;align-items:flex-end;gap:5px;height:170px;margin:8px 0 6px}
+.chart .col{flex:1 1 0;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center}
+.chart .v{font:11.5px var(--num);color:var(--fog);white-space:nowrap}
+.chart .box{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;min-height:0}
+.chart .bar{width:100%;max-width:38px;min-height:2px;background:var(--acc);border-radius:2px 2px 0 0}
+.chart .col.fc .bar{background:transparent;border:1.5px dashed var(--acc);border-bottom:0}
+.chart .col.old .bar{background:#3b4456}
+.chart .k{margin-top:5px;font:12px var(--num);color:var(--fog);white-space:nowrap}
+.chart .col.star .k{color:var(--acc)}
+.tblwrap{overflow-x:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:460px}
+caption{text-align:left;color:var(--fog);font-size:13.5px;padding-bottom:6px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--seam);text-align:right;white-space:nowrap}
+th{color:var(--fog);font-weight:600;font-size:13.5px}
+th:nth-child(-n+3),td:nth-child(-n+3){text-align:left}
+td.n{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:16px}
+tr.fc td{color:var(--fog)}
+tr.next td{background:var(--acc-soft);color:var(--paper)}
+td .star{color:var(--acc)}
+.winners{margin-top:20px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.winners select{flex:0 1 auto;min-width:0;max-width:100%;padding:8px 10px;background:var(--plate);border:1px solid var(--seam);border-radius:6px}
+.wout{margin-top:10px}
+.wout p{margin:0 0 6px;font-size:14.5px;color:var(--fog)}
+.wlist{max-height:210px;overflow:auto;padding:10px 12px;border:1px solid var(--seam);border-radius:6px;background:var(--plate);
+  font:14.5px/1.7 var(--num);font-variant-numeric:tabular-nums;color:#c9cdd6;word-spacing:.5em}
+.guide h3{font-size:17px;margin:24px 0 6px}
+.guide p,.guide li{max-width:70ch}
+.guide ul{padding-left:20px;margin:6px 0}
+.guide li{margin:4px 0}
+.guide strong{color:var(--acc)}
+.guide .prize{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px;margin:10px 0;padding:0;list-style:none;max-width:none}
+.prize li{margin:0;padding:8px 10px;border:1px solid var(--seam);border-radius:6px;font-size:14px;max-width:none}
+.prize li span{display:block;color:var(--fog);font-size:12.5px}
+.prize li.t{border-color:var(--acc-deep)}
+footer{margin-top:36px;padding-top:22px;padding-bottom:40px;border-top:1px solid var(--seam);color:var(--fog);font-size:13.5px}
+footer p{margin:4px 0;max-width:80ch}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);padding:10px 18px;border-radius:8px;background:var(--paper);color:#14171d;
+  font-weight:700;font-size:15px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;max-width:calc(100% - 32px);text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.state{padding:60px 0;color:var(--fog);text-align:center}
+[hidden]{display:none !important}
+@media (max-width:760px){
+  .tickets{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .t-num{font-size:26px} .t-num.long{font-size:19px}
+  .ticket{padding:8px 9px 7px}
+  .t-meta{font-size:11.5px}
+  .t-meta .w{display:none}
+  .range label{width:100%;margin:0}
+  .range input{flex:1 1 0;min-width:0;width:auto}
+  .cut-num{font-size:44px}
+  .sum-prize{font-size:22px}
+  .deadline{text-align:left}
+  .tabs{width:100%} .tabs button{flex:1;min-width:0}
+  .chart .v{display:none}
+  .chart{gap:3px}
+  .chart .k{font-size:10.5px}
+  .btn.primary{width:100%}
+  .done-count{margin-left:0;width:100%}
+}
+@media (max-width:380px){
+  .wrap{padding:0 14px}
+  .t-num{font-size:22px} .t-num.long{font-size:16px}
+  .t-meta{flex-direction:column;gap:0}
+  .ticket::before,.ticket::after{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important;animation:none !important}
+}
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <div class="brand"><span class="dial" aria-hidden="true"></span><h1>골드리치의 비밀금고 번호 뽑기</h1></div>
+  <div class="tabs" role="tablist" aria-label="금고 선택">
+    <button type="button" role="tab" id="tab-gold" data-vault="gold" aria-selected="true">황금 금고</button>
+    <button type="button" role="tab" id="tab-dia" data-vault="dia" aria-selected="false">다이아 금고</button>
+  </div>
+</header>
+
+<main>
+  <div class="wrap state" id="loading">자료를 불러오는 중입니다…</div>
+  <div class="wrap state" id="load-error" hidden>
+    <p id="load-error-msg"></p>
+    <button type="button" class="btn" id="retry">다시 불러오기</button>
+  </div>
+
+  <section class="wrap" id="summary" hidden aria-live="polite">
+    <div class="sum-head">
+      <div>
+        <p class="sum-round" id="s-round"></p>
+        <p class="sum-prize"><span id="s-prize"></span><span class="badge" id="s-badge"></span></p>
+      </div>
+      <div class="deadline"><span id="s-dl-label"></span><strong id="s-dl"></strong></div>
+    </div>
+    <div class="cut">
+      <span class="cut-label">예측 커트라인</span>
+      <span class="cut-num" id="s-cut"></span>
+      <span class="cut-int" id="s-int"></span>
+    </div>
+    <div class="ruler" id="ruler" role="img"></div>
+    <ul class="legend">
+      <li><i class="k50"></i>50% 구간</li>
+      <li><i class="k80"></i>80% 구간</li>
+      <li><i class="kh"></i>쏠림 구간 (이전 커트라인 바로 아래)</li>
+      <li><i class="kp"></i>뽑은 번호</li>
+    </ul>
+    <div class="mini" id="s-mini"></div>
+    <p class="notice" id="s-note" hidden></p>
+  </section>
+
+  <section class="tray" id="picker" hidden>
+    <div class="wrap">
+      <h2>번호 15개 뽑기</h2>
+      <p class="sub" id="p-sub"></p>
+      <div class="range">
+        <label for="r-min">구간 직접 지정</label>
+        <input id="r-min" type="text" inputmode="numeric" autocomplete="off" placeholder="최소 (자동)" aria-describedby="r-hint">
+        <span aria-hidden="true">~</span>
+        <input id="r-max" type="text" inputmode="numeric" autocomplete="off" placeholder="최대 (자동)" aria-label="구간 최대" aria-describedby="r-hint">
+      </div>
+      <p class="hint" id="r-hint" role="status"></p>
+      <div class="actions">
+        <button type="button" class="btn primary" id="b-draw">🎲 안 겹치게 15개 뽑기 (분산 추천)</button>
+        <button type="button" class="btn" id="b-exact">🎯 모델 고정 최적 15개</button>
+      </div>
+      <p class="warn" id="p-warn" hidden>※ 여러 사람이 같은 고정 번호를 쓰면 중복 탈락합니다</p>
+      <p class="warn herd" id="p-herd" role="status" hidden></p>
+      <ol class="tickets" id="tickets" aria-label="뽑은 번호. 누르면 입력 완료로 표시됩니다."></ol>
+      <p class="empty" id="p-empty" hidden>뽑기 버튼을 누르면 번호 15개가 여기에 나옵니다.</p>
+      <dl class="stats" id="p-stats"></dl>
+      <p class="fine" id="p-fine"></p>
+      <div class="actions2">
+        <button type="button" class="btn" id="b-copy">📋 15개 번호 복사</button>
+        <button type="button" class="btn" id="b-save">💾 내 번호로 저장</button>
+        <button type="button" class="btn" id="b-clear">🗑️ 비우기</button>
+        <span class="done-count" id="p-done"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="mine" hidden>
+    <h2>내 번호와 당첨 확인</h2>
+    <p class="sub">번호는 이 브라우저에만 저장됩니다. 결과가 나온 회차는 실제 당첨번호와 하나씩 대조해 당첨, 중복 탈락, 커트라인 초과로 알려 줍니다.</p>
+    <form class="mform" id="m-form">
+      <label for="m-round">회차</label>
+      <select id="m-round"></select>
+      <label for="m-text">직접 응모한 번호</label>
+      <textarea id="m-text" placeholder="쉼표나 줄바꿈으로 구분해 붙여 넣으세요. 21000~21014 처럼 이어진 번호는 범위로 쓸 수 있습니다."></textarea>
+      <div class="row">
+        <button type="submit" class="btn" id="m-save">이 회차 번호로 저장</button>
+        <button type="button" class="btn" id="m-add">저장된 번호에 추가</button>
+      </div>
+      <p class="hint" id="m-msg" role="status"></p>
+    </form>
+    <div class="saved" id="m-list"></div>
+  </section>
+
+  <section class="wrap sec" id="results" hidden>
+    <h2 id="res-title">회차별 커트라인</h2>
+    <p class="sub" id="res-sub"></p>
+    <div class="chart" id="chart" role="img"></div>
+    <div class="tblwrap"><table id="r-table"></table></div>
+    <div class="tblwrap" id="r-old-wrap" hidden><table id="r-old"></table></div>
+    <div class="winners">
+      <label for="w-round">당첨번호 보기</label>
+      <select id="w-round"></select>
+      <button type="button" class="btn small" id="w-show">불러오기</button>
+    </div>
+    <div class="wout" id="w-out"></div>
+  </section>
+
+  <section class="wrap sec guide" id="guide">
+    <h2>규칙과 원리</h2>
+    <h3>규칙은 한 줄입니다</h3>
+    <p><strong>아무도 겹치지 않은 번호 가운데 가장 작은 번호부터 당첨됩니다.</strong></p>
+    <ul>
+      <li>1부터 9,999,999 사이의 번호를 골라 응모합니다. 응모 한 번에 금고 티켓 한 장이 들고, 황금 금고는 하루 15번, 다이아 금고는 한 라운드(7일)에 15번까지입니다.</li>
+      <li>같은 번호를 두 명 이상이 고르면 그 번호는 모두 탈락합니다.</li>
+      <li>한 명만 고른 번호를 작은 순서로 세어 황금 금고는 최대 1,000명, 다이아 금고는 최대 23명까지 당첨입니다. 그 마지막 번호가 커트라인입니다.</li>
+      <li>너무 작은 번호는 겹쳐서 떨어지고, 너무 큰 번호는 커트라인 밖이라 떨어집니다. 커트라인 바로 아래에서 남들이 덜 고르는 번호를 찾는 눈치 싸움입니다.</li>
+    </ul>
+    <h3>황금 금고 상품 (7일 주기, 매일 최대 1,000명)</h3>
+    <ul class="prize">
+      <li class="t"><span>1일째 ★</span>열쇠</li>
+      <li class="t"><span>2일째 ★</span>솔 에르다</li>
+      <li><span>3일째</span>EXP 교환권</li>
+      <li><span>4일째</span>환생의 불꽃</li>
+      <li class="t"><span>5일째 ★</span>블랙 큐브</li>
+      <li><span>6일째</span>명예의 훈장</li>
+      <li class="t"><span>7일째 ★</span>화이트 에디셔널 큐브</li>
+    </ul>
+    <p>★는 이 도구가 인기 상품으로 보는 날입니다. 이런 날은 참여가 많아 커트라인이 높게 나옵니다.</p>
+    <h3>다이아 금고 상품 (매주 목요일 0시 초기화, 라운드마다 최대 23명)</h3>
+    <ul class="prize">
+      <li><span>1라운드 12/17~12/23</span>Lumiere Fleur (리미티드 라벨 모자)</li>
+      <li><span>2라운드 12/24~12/30</span>밤하늘 기본 액션 데미지 스킨 (유닛)</li>
+      <li><span>3라운드 12/31~1/6</span>Lumiere Branche (리미티드 라벨 무기)</li>
+      <li><span>4라운드 1/7~1/13</span>맑은 하늘 기본 액션 데미지 스킨 (유닛)</li>
+      <li><span>5라운드 1/14~1/20</span>VVIP 등장 이펙트 교환권</li>
+    </ul>
+    <h3>커트라인은 왜 매일 다르고, 어떻게 예측하나</h3>
+    <p>커트라인은 그날 몇 명이 참여했는지에 따라 정해집니다. 인기 상품이 걸린 날에는 사람이 몰려 작은 번호가 전부 겹치고, 커트라인이 훨씬 위로 올라갑니다. 예측은 상품별 평소 수준, 이벤트가 진행되며 조금씩 오르는 흐름, 작년 같은 회차의 결과를 함께 봅니다. 하루 만에 두 배가 되기도 하는 값이라 한 점이 아니라 구간으로 읽어야 합니다.</p>
+    <h3>같은 숫자대에서도 덜 겹치는 번호가 있다</h3>
+    <p>사람이 고르는 번호에는 버릇이 있습니다. 지난 당첨번호를 세어 보면 끝자리 1과 7은 단독 당첨이 평균보다 20% 넘게 적고(그만큼 많이 겹칩니다), 끝자리 0, 6, 9, 5, 3은 평균보다 많습니다. 13579처럼 모든 자리가 다른 번호는 무작위처럼 보여서 오히려 평균보다 25%쯤 더 몰립니다. 23930처럼 떨어진 자리에 같은 숫자가 한 번 되풀이되는 번호는 대체로 10% 안팎 덜 몰립니다. 번호 카드의 ρ가 이 몰림 정도입니다. 1.00이 평균이고 낮을수록 한산합니다. 숫자를 가리지 않고 아무 번호나 넣는 사람도 있어서 ρ는 0.75 아래로는 내려가지 않게 두었습니다.</p>
+    <h3>쏠림 구간을 피하고, 띄우고, 흩는다</h3>
+    <ul>
+      <li>어제 커트라인과 지금까지의 최대 커트라인 바로 아래는 많은 사람이 노립니다. 눈금자의 빗금 구간이며, 분산 추천은 이 구간을 쓰지 않습니다.</li>
+      <li>이웃한 번호는 함께 겹치는 경향이 있어 15개를 서로 20 이상 띄우고, 같은 끝 세 자리는 3개까지만 씁니다.</li>
+      <li>공개된 도구가 모두에게 같은 15개를 주면 그 번호는 서로 겹쳐 전부 탈락합니다. 그래서 누를 때마다 좋은 후보들 가운데에서 다른 15개를 뽑습니다. 그래도 같은 날 이 도구를 쓰는 사람이 많아질수록 서로 겹칠 가능성은 커집니다.</li>
+    </ul>
+    <h3>이 숫자들을 어떻게 읽어야 하나</h3>
+    <ul>
+      <li>당첨 추정 확률은 포아송 구조 모형에서 나온 값입니다. 가정에 기대는 추정치이고, 실제로 관측된 당첨률이 아닙니다.</li>
+      <li>다이아 금고는 자료가 2025년 5회와 2026년 진행분뿐입니다. 황금 금고에서 찾은 번호 버릇을 그대로 옮겨 쓴 소표본 참고 예측입니다.</li>
+      <li>어떤 번호도 당첨을 보장하지 않습니다.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p id="f-gen"></p>
+  <p>자료 출처: mesinsa.kr/vault. 메이플스토리 이용자가 만든 비공식 도구이며 넥슨과 관련이 없습니다.</p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/*CORE-BEGIN*/
+var VaultCore = (function () {
+  'use strict';
+  var PAIRS = [[0, 2], [0, 3], [0, 4], [1, 3], [1, 4], [2, 4]];
+  var POW = [1, 10, 100, 1000, 10000, 100000, 1000000];
+
+  function digit(x, k) { return Math.floor(x / POW[k]) % 10; }
+
+  // 반복 구조 범주 0~9 (model/rho_model.py 의 cat_of 와 같은 규칙)
+  function catOf(x, xMin) {
+    if (x < xMin) return 0;
+    var nd = String(x).length, d = [], k, i;
+    for (k = 0; k < 7; k++) d.push(digit(x, k));
+    for (k = 0; k < 6; k++) {
+      if (nd > k + 1 && d[k] === d[k + 1]) return (nd > 3 && d[2] === d[3]) ? 8 : 9;
+    }
+    var cnt = 0, first = -1;
+    for (i = 0; i < PAIRS.length; i++) {
+      if (nd > PAIRS[i][1] && d[PAIRS[i][0]] === d[PAIRS[i][1]]) { if (first < 0) first = i; cnt++; }
+    }
+    return cnt === 0 ? 0 : (cnt === 1 ? 1 + first : 7);
+  }
+
+  // 과밀 무늬 (rho_model.py 의 is_excluded 와 같은 규칙)
+  function isExcluded(x, pk) {
+    if (x < pk.x_min) return true;
+    var l3 = x % 1000, l4 = x % 10000, d0 = x % 10, d1 = digit(x, 1), d2 = digit(x, 2), d3 = digit(x, 3);
+    if (d0 === d1 && d1 === d2) return true;
+    if ((d1 === d0 - 1 && d2 === d0 - 2) || (d1 === d0 + 1 && d2 === d0 + 2)) return true;
+    if (d3 === d2 && d1 === d0 && d2 !== d1) return true;
+    var mm = Math.floor(l4 / 100), dd = l4 % 100;
+    if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31) return true;
+    if (l3 >= 1 && l3 <= 15) return true;
+    if (l3 === 0) return true;
+    return pk.meme_last4.indexOf(l4) >= 0;
+  }
+
+  function rhoRaw(x, T, xMin) {
+    var d0 = x % 10, d1 = digit(x, 1), d2 = digit(x, 2), d3 = digit(x, 3);
+    var h = T.ht[d2 * 10 + d1] + T.tu[d1 * 10 + d0] + T.rep[catOf(x, xMin)];
+    if (T.use_th) h += T.th[d3 * 10 + d2];
+    return T.pi + (1 - T.pi) * Math.exp(Math.max(-8, Math.min(8, h)));
+  }
+
+  function zoneMult(x, zones) {
+    var m = 1, i;
+    for (i = 0; i < zones.length; i++) if (x >= zones[i].lo && x <= zones[i].hi && zones[i].mult > m) m = zones[i].mult;
+    return m;
+  }
+
+  // next_round 묶음을 계산용으로 푼다
+  function prepare(n, pk) {
+    var c = n.candidates, N = c.dx.length, xs = new Int32Array(N), rho = new Float64Array(N), map = new Map(), x = c.x0, i;
+    for (i = 0; i < N; i++) { x += c.dx[i]; xs[i] = x; rho[i] = c.rho[i] / 10000; map.set(x, rho[i]); }
+    var lamRef = 0;
+    for (i = 0; i < n.lam.length; i++) lamRef += n.lam[i] / n.lam.length;
+    var m = { xs: xs, rho: rho, cs: Float64Array.from(n.cut_quantiles), lam: n.lam, edges: n.edges, zones: n.herding_zones,
+              T: n.rho, pk: pk, lo: n.range[0], hi: n.range[1], lamRef: lamRef, pool: null };
+    m.rhoOf = function (v) { return map.has(v) ? map.get(v) : rhoRaw(v, m.T, pk.x_min) * zoneMult(v, m.zones); };
+    return m;
+  }
+
+  // 번호 x 의 커트라인 분위수별 당첨확률 exp(−ρ·λ(x/c)), x > c 이면 0
+  function pColumn(x, r, m, out, off) {
+    var cs = m.cs, Q = cs.length, E = m.edges, L = m.lam, last = E.length - 1, q, k, ratio;
+    for (q = 0; q < Q; q++) {
+      ratio = x / cs[q];
+      if (ratio > 1) { out[off + q] = 0; continue; }
+      k = 0;
+      while (k < last && E[k] < ratio) k++;
+      out[off + q] = Math.exp(-r * L[k]);
+    }
+  }
+
+  // 번호 묶음의 '1개 이상 당첨' 추정 확률, 번호별 커트라인 이내 확률
+  function evaluate(nums, rhos, m) {
+    var Q = m.cs.length, miss = new Float64Array(Q).fill(1), col = new Float64Array(Q), inCut = [], i, q, c, t = 0;
+    for (i = 0; i < nums.length; i++) {
+      pColumn(nums[i], rhos[i], m, col, 0);
+      c = 0;
+      for (q = 0; q < Q; q++) { miss[q] *= 1 - col[q]; if (nums[i] <= m.cs[q]) c++; }
+      inCut.push(c / Q);
+    }
+    for (q = 0; q < Q; q++) t += miss[q];
+    return { m15: 1 - t / Q, inCut: inCut };
+  }
+
+  // 이미 고른 번호들과 간격 ≥ gap, 같은 끝 세 자리 ≤ cap 인 후보
+  function allowedMask(xs, chosen, pk) {
+    var n = xs.length, ok = new Uint8Array(n).fill(1), cnt = {}, i, j, e, x;
+    for (j = 0; j < chosen.length; j++) { e = xs[chosen[j]] % 1000; cnt[e] = (cnt[e] || 0) + 1; }
+    for (i = 0; i < n; i++) {
+      x = xs[i];
+      for (j = 0; j < chosen.length; j++) if (Math.abs(x - xs[chosen[j]]) < pk.gap) { ok[i] = 0; break; }
+      if (ok[i] && pk.max_same_end3 && (cnt[x % 1000] || 0) >= pk.max_same_end3) ok[i] = 0;
+    }
+    return ok;
+  }
+
+  function sample(w, n, tot, rand) {
+    var u = rand() * tot, pick = -1, j;
+    for (j = 0; j < n; j++) if (w[j] > 0) { pick = j; u -= w[j]; if (u < 0) break; }
+    return pick;
+  }
+
+  function buildPool(m) {
+    var idx = [], i;
+    for (i = 0; i < m.xs.length; i++) if (zoneMult(m.xs[i], m.zones) === 1) idx.push(i);
+    var n = idx.length, Q = m.cs.length, P = new Float32Array(n * Q), col = new Float64Array(Q), xs = new Int32Array(n), rho = new Float64Array(n);
+    for (i = 0; i < n; i++) { xs[i] = m.xs[idx[i]]; rho[i] = m.rho[idx[i]]; pColumn(xs[i], rho[i], m, col, 0); P.set(col, i * Q); }
+    m.pool = { xs: xs, rho: rho, P: P };
+    return m.pool;
+  }
+
+  // 분산 추천 (pick.py 의 diversified 와 같은 규칙): 쏠림 구간 밖 후보에서, 한 장씩 이득이 최고 후보의 e^-spread 배 이상인
+  // 후보 가운데 1 + ln(이득/최고 이득)/spread 를 무게로 뽑는다.
+  function drawSpread(m, rand) {
+    var pool = m.pool || buildPool(m), xs = pool.xs, P = pool.P, n = xs.length, Q = m.cs.length, pk = m.pk;
+    var miss = new Float64Array(Q).fill(1), chosen = [], gain = new Float64Array(n), w = new Float64Array(n), step, j, q, off, s, top, tot, ok, any;
+    for (step = 0; step < pk.n_pick; step++) {
+      ok = allowedMask(xs, chosen, pk); top = 0; any = false;
+      for (j = 0; j < n; j++) {
+        if (!ok[j]) { gain[j] = 0; continue; }
+        any = true; s = 0; off = j * Q;
+        for (q = 0; q < Q; q++) s += miss[q] * P[off + q];
+        gain[j] = s / Q;
+        if (gain[j] > top) top = gain[j];
+      }
+      if (!any) break;
+      tot = 0;
+      for (j = 0; j < n; j++) {
+        w[j] = !ok[j] ? 0 : (top > 0 ? Math.max(0, 1 + Math.log(Math.max(gain[j] / top, 1e-300)) / pk.spread) : 1);
+        tot += w[j];
+      }
+      j = sample(w, n, tot, rand);
+      chosen.push(j); off = j * Q;
+      for (q = 0; q < Q; q++) miss[q] *= 1 - P[off + q];
+    }
+    return chosen.map(function (k) { return { x: xs[k], rho: pool.rho[k] }; }).sort(function (a, b) { return a.x - b.x; });
+  }
+
+  // 구간 lo~hi 의 후보: 과밀 무늬를 빼고 20칸마다 ρ(쏠림 배수 포함) 낮은 2개 (report.py 의 candidates 와 같은 규칙)
+  function makeCandidates(lo, hi, m) {
+    var pk = m.pk, out = [], blk = -1, a = null, b = null, x, k, r;
+    function flush() { if (a) out.push(a); if (b) out.push(b); a = b = null; }
+    for (x = lo; x <= hi; x++) {
+      k = Math.floor((x - lo) / pk.block);
+      if (k !== blk) { flush(); blk = k; }
+      if (isExcluded(x, pk)) continue;
+      r = rhoRaw(x, m.T, pk.x_min) * zoneMult(x, m.zones);
+      if (!a || r < a.rho) { b = a; a = { x: x, rho: r }; } else if (!b || r < b.rho) { b = { x: x, rho: r }; }
+    }
+    flush();
+    return out.sort(function (p, q) { return p.x - q.x; });
+  }
+
+  // 직접 지정한 구간에서 ρ 가 낮은 번호. rand 가 없으면 ρ 낮은 순 고정, 있으면 ρ 가 가장 낮은 후보에 가까울수록 잘 뽑히게.
+  function pickInRange(lo, hi, m, rand) {
+    var cand = makeCandidates(lo, hi, m), n = cand.length, pk = m.pk, xs = new Int32Array(n), chosen = [], i, j, ok, w, tot, rmin, step;
+    for (i = 0; i < n; i++) xs[i] = cand[i].x;
+    if (!rand) {
+      var order = [];
+      for (i = 0; i < n; i++) order.push(i);
+      order.sort(function (p, q) { return cand[p].rho - cand[q].rho || cand[p].x - cand[q].x; });
+      for (i = 0; i < n && chosen.length < pk.n_pick; i++) {
+        ok = allowedMask(xs, chosen, pk);
+        if (ok[order[i]]) chosen.push(order[i]);
+      }
+    } else {
+      w = new Float64Array(n);
+      for (step = 0; step < pk.n_pick; step++) {
+        ok = allowedMask(xs, chosen, pk); rmin = Infinity;
+        for (j = 0; j < n; j++) if (ok[j] && cand[j].rho < rmin) rmin = cand[j].rho;
+        if (rmin === Infinity) break;
+        tot = 0;
+        for (j = 0; j < n; j++) { w[j] = ok[j] ? Math.max(0, 1 - (cand[j].rho - rmin) * m.lamRef / pk.spread) : 0; tot += w[j]; }
+        chosen.push(sample(w, n, tot, rand));
+      }
+    }
+    return chosen.map(function (k) { return cand[k]; }).sort(function (p, q) { return p.x - q.x; });
+  }
+
+  // "18160, 19030\n21000~21014" → 정렬된 번호 목록. 읽지 못한 항목은 bad 에 모은다.
+  function parseNumbers(text, xMax, limit) {
+    var seen = new Set(), bad = [], toks = String(text).split(/[\s,;]+/), i, t, mt, a, b, v;
+    for (i = 0; i < toks.length; i++) {
+      t = toks[i];
+      if (!t) continue;
+      mt = /^(\d{1,7})(?:[~\-](\d{1,7}))?$/.exec(t);
+      if (!mt) { bad.push(t); continue; }
+      a = Number(mt[1]); b = mt[2] === undefined ? a : Number(mt[2]);
+      if (a < 1 || b > xMax || b < a || b - a > 500) { bad.push(t); continue; }
+      for (v = a; v <= b; v++) seen.add(v);
+    }
+    var nums = Array.from(seen).sort(function (p, q) { return p - q; });
+    return { nums: nums.slice(0, limit), bad: bad, cut: nums.length > limit };
+  }
+
+  // 내 번호를 실제 당첨번호와 대조: win = 당첨, dup = 커트라인 이내인데 겹쳐서 탈락, over = 커트라인 초과
+  function judge(nums, winners) {
+    var set = new Set(winners), cut = 0, i;
+    for (i = 0; i < winners.length; i++) if (winners[i] > cut) cut = winners[i];
+    return nums.map(function (x) { return { x: x, status: set.has(x) ? 'win' : (x <= cut ? 'dup' : 'over') }; });
+  }
+
+  // wins.json 은 {"gold": {"회차": [번호…]}, "dia": {…}} 꼴이다. 회차 번호로만 찾는다 (순서로 세지 않는다).
+  // 앞 회차가 빠져 있어도 다른 회차의 번호를 돌려주지 않는다.
+  function winnersOf(wins, vault, round) {
+    var g = wins && wins[vault], key = String(round), w;
+    if (!g || typeof g !== 'object' || Array.isArray(g) || !Object.prototype.hasOwnProperty.call(g, key)) return null;
+    w = g[key];
+    return Array.isArray(w) && w.length ? w : null;
+  }
+
+  // 쏠림 구간(이전 커트라인 바로 아래)에 들어 있는 번호들
+  function inHerd(nums, zones) {
+    return nums.filter(function (x) { return zoneMult(x, zones) > 1; });
+  }
+
+  return { catOf: catOf, isExcluded: isExcluded, rhoRaw: rhoRaw, zoneMult: zoneMult, prepare: prepare, evaluate: evaluate,
+           allowedMask: allowedMask, drawSpread: drawSpread, makeCandidates: makeCandidates, pickInRange: pickInRange,
+           parseNumbers: parseNumbers, judge: judge, winnersOf: winnersOf, inHerd: inHerd };
+})();
+/*CORE-END*/
+</script>
+<script>
+(function () {
+  'use strict';
+  var Core = VaultCore;
+  var STORE_KEY = 'goldrich-vault-v1';
+  var MAX_SAVED = 300, MAX_WIDTH = 300000;
+  var WD = '일월화수목금토';
+  var UNIT = { gold: '회차', dia: '라운드' };
+  var S = { data: null, vault: location.hash === '#dia' ? 'dia' : 'gold', models: {}, tray: {}, wins: null, winsState: 'idle', store: loadStore() };
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = text;
+    return e;
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function fmt(n) { return Math.round(n).toLocaleString('en-US'); }
+  function pct(v, d) { return (v * 100).toFixed(d || 0) + '%'; }
+  function parseDate(s) { var a = s.split('-').map(Number); return new Date(Date.UTC(a[0], a[1] - 1, a[2])); }
+  function mdw(s) { var d = parseDate(s); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + '(' + WD[d.getUTCDay()] + ')'; }
+  function md(s) { var d = parseDate(s); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate(); }
+  function deadlineMs(endDate) { return parseDate(endDate).getTime() + 86400000 - 9 * 3600000; }   // 다음 날 0시(한국 시각)
+  function rand() {
+    try { var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; } catch (e) { return Math.random(); }
+  }
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg; t.classList.add('on');
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(function () { t.classList.remove('on'); }, 2200);
+  }
+
+  // ---- 저장소 (이 브라우저에만)
+  function loadStore() {
+    var base = { my: { gold: {}, dia: {} }, done: { gold: {}, dia: {} } };
+    try {
+      var s = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+      if (s && s.my && s.done) {
+        ['gold', 'dia'].forEach(function (v) {
+          Object.keys(s.my[v] || {}).forEach(function (r) { base.my[v][r] = cleanNums(s.my[v][r]); });
+          Object.keys(s.done[v] || {}).forEach(function (r) { base.done[v][r] = cleanNums(s.done[v][r]); });
+        });
+      }
+    } catch (e) { /* 저장소를 못 쓰는 환경이면 빈 상태로 */ }
+    return base;
+  }
+  function cleanNums(a) {
+    return Array.isArray(a) ? a.filter(function (x) { return Number.isInteger(x) && x >= 1 && x <= 9999999; }).slice(0, MAX_SAVED) : [];
+  }
+  function saveStore() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(S.store)); return true; } catch (e) { return false; }
+  }
+
+  // ---- 자료
+  function sec(v) { return S.data[v || S.vault]; }
+  function nxt(v) { return sec(v).next_round; }
+  function model(v) {
+    v = v || S.vault;
+    if (!S.models[v]) S.models[v] = Core.prepare(nxt(v), S.data.picker);
+    return S.models[v];
+  }
+  function roundInfo(v, r) {
+    var s = sec(v), hit = null;
+    s.recent_results.concat(s.upcoming).forEach(function (x) { if (x.round === r) hit = x; });
+    if (hit) return { date: hit.date, end: hit.end_date || hit.date, prize: hit.prize };
+    var start = parseDate(S.data.event.start), step = v === 'dia' ? 7 : 1;
+    var d0 = new Date(start.getTime() + (r - 1) * step * 86400000), d1 = new Date(d0.getTime() + (step - 1) * 86400000);
+    var iso = function (d) { return d.toISOString().slice(0, 10); };
+    return { date: iso(d0), end: iso(d1), prize: s.prizes[v === 'dia' ? r - 1 : (r - 1) % 7] };
+  }
+  function roundLabel(v, r) {
+    var i = roundInfo(v, r);
+    return r + UNIT[v] + ' ' + md(i.date) + (i.end !== i.date ? '~' + md(i.end) : '') + ' ' + i.prize;
+  }
+
+  function load() {
+    $('loading').hidden = false; $('load-error').hidden = true;
+    fetch('./data.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) {
+        if (!d || !d.gold || !d.dia || !d.picker) throw new Error('자료 형식이 예상과 다릅니다');
+        S.data = d;
+        $('loading').hidden = true;
+        ['picker', 'mine', 'results', 'summary'].forEach(function (id) { $(id).hidden = false; });
+        $('f-gen').textContent = '자료 생성 ' + d.generated_at.replace('T', ' ').slice(0, 16) + ' (한국 시각), 모델 ' + d.model_version;
+        show(S.vault);
+        setInterval(tick, 1000);
+      })
+      .catch(function (e) {
+        $('loading').hidden = true; $('load-error').hidden = false;
+        $('load-error-msg').textContent = '자료(data.json)를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요. (' + (e && e.message ? e.message : e) + ')';
+      });
+  }
+
+  function ensureWins(cb) {
+    if (S.wins) { cb(true); return; }
+    if (S.winsState === 'loading') { S.winsWait.push(cb); return; }
+    S.winsState = 'loading'; S.winsWait = [cb];
+    fetch('./wins.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (w) { S.wins = w; S.winsState = 'ok'; S.winsWait.forEach(function (f) { f(true); }); })
+      .catch(function () { S.winsState = 'error'; S.winsWait.forEach(function (f) { f(false); }); });
+  }
+  function winnersOf(v, r) { return Core.winnersOf(S.wins, v, r); }
+  // 그 회차의 결과가 나와 있는지. 예측용 latest_round(1회차부터 이어진 마지막 회차)가 아니라
+  // 결과 표(recent_results)에 그 회차가 있는지와, 불러온 당첨번호에 그 회차 열쇠가 있는지로 가린다.
+  // 앞 회차가 덜 모여 latest_round 가 멈춰 있어도 뒤 회차는 제 번호로 판정된다.
+  function hasResult(v, r) {
+    return sec(v).recent_results.some(function (x) { return x.round === r; }) || !!winnersOf(v, r);
+  }
+
+  // ---- 금고 전환
+  function show(v) {
+    S.vault = v;
+    document.documentElement.setAttribute('data-vault', v);
+    try { history.replaceState(null, '', v === 'dia' ? '#dia' : location.pathname + location.search); } catch (e) { /* 주소를 못 바꿔도 동작에는 지장 없음 */ }
+    ['gold', 'dia'].forEach(function (k) { $('tab-' + k).setAttribute('aria-selected', String(k === v)); });
+    $('r-min').value = ''; $('r-max').value = ''; $('r-hint').className = 'hint';
+    if (nxt() && !S.tray[v]) initTray(v);
+    renderSummary(); renderPicker(); renderMine(); renderResults();
+  }
+  function initTray(v) {
+    var n = nxt(v), saved = S.store.my[v][n.round], m = model(v);
+    if (saved && saved.length && saved.length <= S.data.picker.n_pick) {
+      setTray(v, saved.map(function (x) { return { x: x, rho: m.rhoOf(x) }; }), 'saved', true);
+    } else {
+      setTray(v, Core.drawSpread(m, rand), 'spread', false);
+    }
+  }
+  function setTray(v, picks, mode, keepDone, range) {
+    var n = nxt(v), done = keepDone ? (S.store.done[v][n.round] || []) : [];
+    var have = picks.map(function (p) { return p.x; });
+    S.tray[v] = { picks: picks, mode: mode, range: range || null, done: done.filter(function (x) { return have.indexOf(x) >= 0; }) };
+    S.store.done[v][n.round] = S.tray[v].done.slice();
+    saveStore();
+  }
+
+  // ---- 요약
+  // 요약 아래의 작은 추이: 최근 실제 커트라인 (다이아는 2025 라운드도 함께)
+  function renderMini() {
+    var v = S.vault, s = sec(), box = $('s-mini'), items = [], max = 1;
+    clear(box);
+    if (v === 'dia') s.history_2025.forEach(function (x) { items.push({ v: x.cutline, k: "'25 " + x.round + '라운드' }); });
+    s.recent_results.slice(v === 'dia' ? 0 : -5).forEach(function (x) {
+      items.push({ v: x.cutline, k: (v === 'dia' ? "'26 " : '') + x.round + UNIT[v] + (x.is_target && v !== 'dia' ? ' ★' : '') });
+    });
+    if (!items.length) return;
+    items.forEach(function (it) { if (it.v > max) max = it.v; });
+    box.appendChild(el('span', 'cap', '최근 실제 커트라인'));
+    items.forEach(function (it) {
+      var mi = el('span', 'mi'), bar = el('i'), txt = el('span');
+      bar.style.height = Math.max(4, Math.round(it.v / max * 30)) + 'px';
+      txt.appendChild(el('b', null, fmt(it.v))); txt.appendChild(el('small', null, it.k));
+      mi.appendChild(bar); mi.appendChild(txt); box.appendChild(mi);
+    });
+  }
+
+  function renderSummary() {
+    var v = S.vault, s = sec(), n = nxt(), dia = v === 'dia';
+    var note = $('s-note');
+    note.hidden = true; note.className = 'notice';
+    renderMini();
+    if (!n) {
+      $('s-round').textContent = (dia ? '다이아 금고 ' : '황금 금고 ') + s.latest_round + UNIT[v] + '까지 결과 반영 완료';
+      $('s-prize').textContent = '이벤트가 끝났습니다';
+      $('s-badge').hidden = true;
+      $('s-dl-label').textContent = ''; $('s-dl').textContent = '';
+      document.querySelector('#summary .cut').hidden = true; $('ruler').hidden = true; document.querySelector('#summary .legend').hidden = true;
+      return;
+    }
+    document.querySelector('#summary .cut').hidden = false; $('ruler').hidden = false; document.querySelector('#summary .legend').hidden = false;
+    $('s-round').textContent = n.round + UNIT[v] + ' ' + mdw(n.date) + (n.end_date !== n.date ? ' ~ ' + mdw(n.end_date) : '');
+    $('s-prize').textContent = n.prize;
+    var badge = $('s-badge');
+    badge.hidden = dia;
+    badge.className = 'badge' + (n.is_target ? '' : ' plain');
+    badge.textContent = n.is_target ? '★ 목표 상품' : '목표 상품 아님';
+    $('s-cut').textContent = fmt(n.cutline);
+    var int = $('s-int');
+    clear(int);
+    [['50% 구간 ', n.lo50, n.hi50], ['80% 구간 ', n.lo80, n.hi80]].forEach(function (t) {
+      var sp = el('span', null, t[0]);
+      sp.appendChild(el('b', null, fmt(t[1]) + '~' + fmt(t[2])));
+      int.appendChild(sp);
+    });
+    var msgs = [];
+    if (dia) {
+      msgs.push(s.note + '. 2025년 ' + n.round + '라운드 커트라인 ' + fmt(n.base_2025) + '에 배율 ' + n.mult.toFixed(2) + '을 곱한 값이며 오차 범위를 넓게 잡았습니다.'
+        + (n.rho_gold ? ' 번호 인기 ρ는 황금 금고 ' + n.rho_gold.text + ' 당첨번호로 맞췄습니다.' : ''));
+    } else if (n.is_holiday) {
+      msgs.push('공휴일이거나 그 전날이라 평소보다 참여가 많을 수 있습니다.');
+    }
+    if (msgs.length) { note.textContent = msgs.join(' '); note.hidden = false; }
+    renderRuler();
+    tick();
+  }
+
+  function tick() {
+    if (!S.data) return;
+    var n = nxt(), v = S.vault;
+    if (!n) return;
+    var left = deadlineMs(n.end_date) - Date.now(), note = $('s-note');
+    if (left <= 0) {
+      $('s-dl-label').textContent = '응모 마감';
+      $('s-dl').textContent = '결과 반영 대기';
+      if (!note.classList.contains('stale')) {
+        note.className = 'notice stale'; note.hidden = false;
+        note.textContent = n.round + UNIT[v] + ' 응모는 마감됐습니다. 결과가 반영되면 다음 ' + UNIT[v] + ' 예측으로 바뀝니다 (매일 0시 35분과 9시에 자동 갱신). 아래 번호는 지난 ' + UNIT[v] + ' 기준이니 새 자료를 기다려 주세요.';
+      }
+      return;
+    }
+    var sTot = Math.floor(left / 1000), d = Math.floor(sTot / 86400), h = Math.floor(sTot % 86400 / 3600), mi = Math.floor(sTot % 3600 / 60), se = sTot % 60;
+    var two = function (x) { return (x < 10 ? '0' : '') + x; };
+    $('s-dl-label').textContent = (v === 'dia' ? '이번 라운드 마감까지' : '오늘 응모 마감까지');
+    $('s-dl').textContent = (d > 0 ? d + '일 ' : '') + two(h) + ':' + two(mi) + ':' + two(se);
+  }
+
+  function renderRuler() {
+    var n = nxt(), box = $('ruler'), tray = S.tray[S.vault];
+    clear(box);
+    var lo = n.range[0], hi = n.range[1];
+    if (tray) tray.picks.forEach(function (p) { if (p.x < lo) lo = p.x; if (p.x > hi) hi = p.x; });
+    var pos = function (x) { return Math.max(0, Math.min(100, (x - lo) / (hi - lo) * 100)); };
+    var seg = function (cls, a, b, title) {
+      var e = el('div', cls);
+      e.style.left = pos(a) + '%'; e.style.width = Math.max(0, pos(b) - pos(a)) + '%';
+      if (title) e.title = title;
+      return e;
+    };
+    var track = el('div', 'track');
+    track.appendChild(seg('b80', n.lo80, n.hi80));
+    track.appendChild(seg('b50', n.lo50, n.hi50));
+    n.herding_zones.forEach(function (z) {
+      if (z.hi > lo && z.lo < hi) track.appendChild(seg('herd', z.lo, z.hi, z.label + ' ' + fmt(z.hi) + '의 바로 아래'));
+    });
+    box.appendChild(track);
+    var mid = el('div', 'mid'); mid.style.left = pos(n.cutline) + '%'; box.appendChild(mid);
+    if (tray) tray.picks.forEach(function (p) {
+      var pin = el('div', 'pin' + (tray.done.indexOf(p.x) >= 0 ? ' done' : ''));
+      pin.style.left = pos(p.x) + '%'; box.appendChild(pin);
+    });
+    [[n.lo80, ''], [n.cutline, ' c'], [n.hi80, '']].forEach(function (t) {
+      var lab = el('span', 'lab num' + t[1], fmt(t[0])); lab.style.left = pos(t[0]) + '%'; box.appendChild(lab);
+    });
+    box.setAttribute('aria-label', '예측 커트라인 ' + fmt(n.cutline) + ', 80% 구간 ' + fmt(n.lo80) + '부터 ' + fmt(n.hi80) + '까지' +
+      (tray && tray.picks.length ? ', 뽑은 번호 ' + tray.picks.length + '개 표시' : ''));
+  }
+
+  // ---- 뽑기
+  function readRange(m) {
+    var a = $('r-min').value.trim(), b = $('r-max').value.trim(), hint = $('r-hint'), pk = S.data.picker;
+    var fail = function (msg) { hint.textContent = msg; hint.className = 'hint err'; return false; };
+    if (!a && !b) { setRangeHint(); return null; }
+    if (!a || !b) return fail('최소와 최대를 둘 다 적거나 둘 다 비워 두세요.');
+    if (!/^\d{1,7}$/.test(a) || !/^\d{1,7}$/.test(b)) return fail('숫자만 적어 주세요 (1~9,999,999).');
+    var lo = Number(a), hi = Number(b);
+    if (lo < 1 || hi > pk.x_max) return fail('번호는 1부터 9,999,999 사이여야 합니다.');
+    if (lo >= hi) return fail('최소가 최대보다 작아야 합니다.');
+    if (hi - lo > MAX_WIDTH) return fail('구간 폭은 ' + fmt(MAX_WIDTH) + ' 이하로 정해 주세요.');
+    if (hi < pk.x_min) return fail(fmt(pk.x_min) + ' 미만은 누구나 고르는 구간이라 추천하지 않습니다.');
+    hint.className = 'hint';
+    var over = m.zones.filter(function (z) { return z.hi >= lo && z.lo <= hi; });
+    hint.textContent = fmt(lo) + '~' + fmt(hi) + ' 안에서 ρ가 낮은 번호만 뽑습니다. 커트라인 예측 위치는 반영하지 않습니다.'
+      + (over.length ? ' 이 구간에는 쏠림 구간(' + over.map(function (z) { return fmt(Math.ceil(z.lo)) + '~' + fmt(Math.floor(z.hi)); }).join(', ') + ')이 걸쳐 있습니다.' : '');
+    return { lo: lo, hi: hi };
+  }
+  function setRangeHint() {
+    var n = nxt(), hint = $('r-hint');
+    hint.className = 'hint';
+    hint.textContent = n ? '비워 두면 모델이 예측한 구간(' + fmt(n.range[0]) + '~' + fmt(n.range[1]) + ')에서 뽑습니다.' : '';
+  }
+  function draw(fixed) {
+    var v = S.vault, n = nxt(), m = model(), r = readRange(m), picks, mode;
+    if (r === false) return;
+    if (r) {
+      picks = Core.pickInRange(r.lo, r.hi, m, fixed ? null : rand);
+      mode = fixed ? 'range-fixed' : 'range-spread';
+      if (!picks.length) {
+        $('r-hint').className = 'hint err';
+        $('r-hint').textContent = '이 구간에는 추천할 수 있는 번호가 없습니다. 구간을 넓혀 보세요.';
+        return;
+      }
+    } else if (fixed) {
+      picks = n.exact_picks.map(function (x) { return { x: x, rho: m.rhoOf(x) }; }); mode = 'exact';
+    } else {
+      picks = Core.drawSpread(m, rand); mode = 'spread';
+    }
+    setTray(v, picks, mode, false, r);
+    renderPicker(); renderRuler();
+  }
+
+  function numNode(x) {
+    var s = String(x), node = el('span', 't-num' + (s.length >= 7 ? ' long' : ''));
+    if (s.length > 3) {
+      node.appendChild(document.createTextNode(s.slice(0, s.length - 3)));
+      node.appendChild(el('span', 'g', s.slice(-3)));
+    } else node.textContent = s;
+    return node;
+  }
+
+  function renderPicker() {
+    var v = S.vault, n = nxt(), pk = S.data.picker, dia = v === 'dia';
+    $('picker').hidden = !n;
+    if (!n) return;
+    var tray = S.tray[v], list = $('tickets'), stats = $('p-stats');
+    $('p-sub').textContent = dia
+      ? '이번 라운드에 넣을 15개입니다. 자료가 적어 참고용이며, 번호 카드를 누르면 입력 완료로 표시됩니다.'
+      : '오늘 넣을 15개입니다. 게임에 하나씩 옮겨 적으면서 번호 카드를 누르면 입력 완료로 표시됩니다.';
+    if (!$('r-hint').classList.contains('err')) {
+      if (tray && tray.range) { /* 지정 구간 안내 유지 */ } else setRangeHint();
+    }
+    clear(list); clear(stats);
+    var has = tray && tray.picks.length > 0;
+    $('p-empty').hidden = has;
+    $('p-warn').hidden = !(has && tray.mode === 'exact');
+    $('p-herd').hidden = true;
+    ['b-copy', 'b-save', 'b-clear'].forEach(function (id) { $(id).disabled = !has; });
+    $('p-fine').textContent = ''; $('p-done').textContent = '';
+    if (!has) return;
+    var m = model(), nums = tray.picks.map(function (p) { return p.x; }), rhos = tray.picks.map(function (p) { return p.rho; });
+    var ev = Core.evaluate(nums, rhos, m);
+    var hot = Core.inHerd(nums, m.zones), herd = $('p-herd');
+    if (hot.length) {
+      herd.hidden = false;
+      herd.textContent = '※ 쏠림 구간 번호 ' + hot.length + '개 포함' + (hot.length < nums.length ? ' (' + hot.map(fmt).join(', ') + '). ' : ' (뽑은 번호 전부). ')
+        + (tray.range ? '구간을 직접 지정하면 쏠림 구간(이전 커트라인 바로 아래)을 빼지 않고 ρ만 높여서 봅니다. 피하려면 구간을 비우고 분산 추천으로 뽑으세요.'
+          : tray.mode === 'saved' ? '이전 커트라인 바로 아래라 평소보다 많이 몰리는 번호입니다.'
+          : '이전 커트라인 바로 아래라 평소보다 많이 몰리는 번호입니다. 분산 추천은 이 구간을 쓰지 않습니다.');
+    }
+    tray.picks.forEach(function (p, i) {
+      var li = el('li'), b = el('button', 'ticket'), meta = el('span', 't-meta');
+      var isDone = tray.done.indexOf(p.x) >= 0;
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(isDone));
+      var isHot = hot.indexOf(p.x) >= 0;
+      b.setAttribute('aria-label', (i + 1) + '번째 번호 ' + p.x + ', 커트라인 이내 확률 ' + pct(ev.inCut[i]) + (isHot ? ', 쏠림 구간' : '') + (isDone ? ', 입력 완료' : ''));
+      var top = el('span', 't-top'), inc = el('span');
+      top.appendChild(el('span', 't-slot', String(i + 1)));
+      top.appendChild(el('span', 't-stamp', '입력 완료'));
+      b.appendChild(top);
+      b.appendChild(numNode(p.x));
+      inc.appendChild(document.createTextNode('컷'));
+      inc.appendChild(el('span', 'w', ' 이내'));
+      inc.appendChild(document.createTextNode(' ' + pct(ev.inCut[i])));
+      meta.appendChild(inc);
+      meta.appendChild(el('span', 'rho' + (isHot ? ' hot' : ''), 'ρ ' + p.rho.toFixed(2)));
+      b.appendChild(meta);
+      b.addEventListener('click', function () { toggleDone(p.x); });
+      li.appendChild(b); list.appendChild(li);
+    });
+    var exact = tray.mode === 'exact';
+    var m15 = exact ? n.exact_m15 : ev.m15;
+    var meanRho = exact ? n.exact_mean_rho : rhos.reduce(function (a, c) { return a + c; }, 0) / rhos.length;
+    var meanIn = ev.inCut.reduce(function (a, c) { return a + c; }, 0) / ev.inCut.length;
+    var stat = function (label, value, small) {
+      var d = el('div'), dd = el('dd', null, value);
+      d.appendChild(el('dt', null, label));
+      if (small) dd.appendChild(el('small', null, small));
+      d.appendChild(dd); stats.appendChild(d);
+    };
+    if (dia) {
+      stat('커트라인 이내 확률 (평균)', pct(meanIn));
+      stat('평균 ρ', meanRho.toFixed(2), '1.00이 평균');
+      stat('1개 이상 당첨 추정 (참고)', pct(m15, 1));
+    } else {
+      stat('1개 이상 당첨 추정', pct(m15, 1));
+      stat('평균 ρ', meanRho.toFixed(2), '1.00이 평균');
+      stat('커트라인 이내 확률 (평균)', pct(meanIn));
+    }
+    var fine = [];
+    if (tray.mode === 'spread') fine.push('누를 때마다 다른 15개가 나옵니다. 같은 도구를 쓰는 사람끼리 번호가 겹치는 것을 줄이려는 것입니다.');
+    if (tray.mode === 'exact') fine.push('누가 눌러도 같은 15개입니다.');
+    if (tray.mode === 'saved') fine.push('저장해 둔 내 번호입니다.');
+    if (tray.range) fine.push('지정한 구간 ' + fmt(tray.range.lo) + '~' + fmt(tray.range.hi) + ' 안에서 ρ가 낮은 번호입니다' + (tray.mode === 'range-fixed' ? ' (누가 눌러도 같은 번호).' : '.'));
+    if (nums.length < pk.n_pick && tray.mode !== 'saved') fine.push('간격 20을 지키면서 고를 수 있는 번호가 ' + nums.length + '개뿐입니다. 구간을 넓히면 15개를 채울 수 있습니다.');
+    fine.push('확률은 ' + pk.note + (dia ? '. 다이아 금고는 당첨이 최대 23명뿐이라 이 값은 특히 불확실합니다.' : '.'));
+    if (!dia && n.baseline) fine.push('아무 번호나 15개 넣었을 때(1~' + fmt(n.baseline.prev_max) + ')의 같은 추정은 ' + pct(n.baseline.random_m15, 1) + '입니다.');
+    $('p-fine').textContent = fine.join(' ');
+    var dc = $('p-done');
+    dc.appendChild(document.createTextNode('입력 완료 '));
+    dc.appendChild(el('b', null, String(tray.done.length)));
+    dc.appendChild(document.createTextNode(' / ' + nums.length));
+  }
+
+  function toggleDone(x) {
+    var v = S.vault, tray = S.tray[v], n = nxt(), i = tray.done.indexOf(x);
+    if (i >= 0) tray.done.splice(i, 1); else tray.done.push(x);
+    S.store.done[v][n.round] = tray.done.slice();
+    saveStore();
+    renderPicker(); renderRuler();
+  }
+
+  function copyPicks() {
+    var tray = S.tray[S.vault];
+    if (!tray || !tray.picks.length) return;
+    var text = tray.picks.map(function (p) { return p.x; }).join('\n'), n = tray.picks.length;
+    var ok = function () { toast(n + '개 번호를 복사했습니다'); };
+    var fallback = function () {
+      var ta = el('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var done = false;
+      try { done = document.execCommand('copy'); } catch (e) { done = false; }
+      document.body.removeChild(ta);
+      if (done) ok(); else toast('복사하지 못했습니다. 번호를 직접 선택해 복사해 주세요.');
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback); else fallback();
+  }
+
+  function saveTray() {
+    var v = S.vault, tray = S.tray[v], n = nxt();
+    if (!tray || !tray.picks.length) return;
+    S.store.my[v][n.round] = tray.picks.map(function (p) { return p.x; });
+    toast(saveStore() ? n.round + UNIT[v] + ' 번호 ' + tray.picks.length + '개를 저장했습니다' : '이 브라우저에서는 저장할 수 없습니다');
+    renderMine();
+  }
+
+  function clearTray() {
+    var v = S.vault;
+    setTray(v, [], 'empty', false);
+    renderPicker(); renderRuler();
+  }
+
+  // ---- 내 번호
+  function renderMine() {
+    var v = S.vault, s = sec(), sel = $('m-round'), n = nxt(), r;
+    clear(sel);
+    for (r = 1; r <= s.rounds; r++) {
+      var o = el('option', null, roundLabel(v, r));
+      o.value = String(r);
+      sel.appendChild(o);
+    }
+    sel.value = String(n ? n.round : Math.max(1, s.latest_round));
+    $('m-msg').textContent = ''; $('m-msg').className = 'hint';
+    renderSaved();
+  }
+
+  function renderSaved() {
+    var v = S.vault, box = $('m-list'), my = S.store.my[v];
+    clear(box);
+    var rounds = Object.keys(my).map(Number).filter(function (r) { return my[r] && my[r].length; }).sort(function (a, b) { return b - a; });
+    if (!rounds.length) {
+      box.appendChild(el('p', 'empty', '저장한 번호가 없습니다. 위에서 뽑은 15개를 저장하거나 직접 응모한 번호를 적어 두면, 결과가 나온 뒤 여기에서 당첨 여부를 볼 수 있습니다.'));
+      return;
+    }
+    var needWins = rounds.some(function (r) { return hasResult(v, r); });
+    rounds.forEach(function (r) {
+      var item = el('div', 'saved-item'), head = el('div', 'saved-head'), res = el('span', 'res'), del = el('button', 'btn small', '삭제');
+      var chips = el('ul', 'chips'), nums = my[r], judged = null;
+      head.appendChild(el('strong', null, roundLabel(v, r)));
+      if (!hasResult(v, r)) {
+        res.textContent = nums.length + '개 저장됨, 결과 대기 중';
+      } else if (S.winsState === 'error') {
+        res.textContent = '당첨번호를 불러오지 못했습니다';
+        var again = el('button', 'btn small', '다시 시도');
+        again.type = 'button';
+        again.addEventListener('click', function () { S.winsState = 'idle'; renderSaved(); });
+        head.appendChild(res); res = again;
+      } else if (!S.wins) {
+        res.textContent = '당첨번호와 대조하는 중…';
+      } else {
+        var w = winnersOf(v, r);
+        if (!w) res.textContent = nums.length + '개 저장됨, 이 ' + UNIT[v] + ' 당첨번호가 아직 없습니다';
+        else {
+          judged = Core.judge(nums, w);
+          var c = { win: 0, dup: 0, over: 0 };
+          judged.forEach(function (j) { c[j.status]++; });
+          res.textContent = (c.win ? '🎉 당첨 ' + c.win + '개, ' : '당첨 없음, ') + '중복 탈락 ' + c.dup + '개, 커트라인 초과 ' + c.over + '개';
+          if (c.win) res.className = 'res win';
+        }
+      }
+      head.appendChild(res);
+      del.type = 'button';
+      del.setAttribute('aria-label', r + UNIT[v] + ' 저장 번호 삭제');
+      del.addEventListener('click', function () {
+        delete S.store.my[v][r]; saveStore(); renderSaved(); toast(r + UNIT[v] + ' 번호를 삭제했습니다');
+      });
+      head.appendChild(del);
+      item.appendChild(head);
+      var word = { win: '당첨', dup: '중복 탈락', over: '커트라인 초과' };
+      nums.forEach(function (x, i) {
+        var li = el('li', judged ? judged[i].status : null, String(x));
+        if (judged) li.appendChild(el('small', null, word[judged[i].status]));
+        chips.appendChild(li);
+      });
+      item.appendChild(chips);
+      box.appendChild(item);
+    });
+    if (needWins && !S.wins && S.winsState !== 'error') ensureWins(function () { if (S.vault === v) renderSaved(); });
+  }
+
+  function submitMine(merge) {
+    var v = S.vault, r = Number($('m-round').value), msg = $('m-msg'), pk = S.data.picker;
+    var parsed = Core.parseNumbers($('m-text').value, pk.x_max, MAX_SAVED);
+    msg.className = 'hint';
+    if (!parsed.nums.length) {
+      msg.className = 'hint err';
+      msg.textContent = parsed.bad.length ? '읽지 못했습니다: ' + parsed.bad.slice(0, 5).join(', ') + '. 번호는 숫자로, 범위는 21000~21014 처럼 적어 주세요.' : '저장할 번호를 적어 주세요.';
+      return;
+    }
+    var nums = parsed.nums;
+    if (merge) {
+      var set = new Set((S.store.my[v][r] || []).concat(nums));
+      nums = Array.from(set).sort(function (a, b) { return a - b; }).slice(0, MAX_SAVED);
+    }
+    S.store.my[v][r] = nums;
+    var ok = saveStore();
+    msg.textContent = (ok ? r + UNIT[v] + '에 ' + nums.length + '개를 저장했습니다.' : '이 브라우저에서는 저장할 수 없습니다.') +
+      (parsed.bad.length ? ' 읽지 못한 항목: ' + parsed.bad.slice(0, 5).join(', ') + '.' : '') +
+      (parsed.cut ? ' 한 ' + UNIT[v] + '에 ' + MAX_SAVED + '개까지만 저장합니다.' : '');
+    if (ok) $('m-text').value = '';
+    renderSaved();
+  }
+
+  // ---- 결과
+  function renderResults() {
+    var v = S.vault, s = sec(), dia = v === 'dia', n = nxt();
+    $('res-title').textContent = dia ? '라운드별 커트라인' : '회차별 커트라인';
+    $('res-sub').textContent = dia
+      ? '채운 막대는 실제 커트라인(회색은 2025년), 점선 막대는 예측입니다.'
+      : '채운 막대는 실제 커트라인, 점선 막대는 예측입니다. ★는 목표 상품입니다.';
+    var cols = [];
+    if (dia) s.history_2025.forEach(function (x) { cols.push({ v: x.cutline, k: "'25 " + x.round, cls: 'old' }); });
+    s.recent_results.slice(dia ? 0 : -10).forEach(function (x) { cols.push({ v: x.cutline, k: (dia ? "'26 " : '') + x.round + (x.is_target ? '★' : ''), cls: x.is_target && !dia ? 'star' : '' }); });
+    s.upcoming.forEach(function (x) { cols.push({ v: x.cutline, k: (dia ? "'26 " : '') + x.round + (x.is_target && !dia ? '★' : ''), cls: 'fc' + (x.is_target && !dia ? ' star' : '') }); });
+    var chart = $('chart'), max = 1;
+    clear(chart);
+    cols.forEach(function (c) { if (c.v > max) max = c.v; });
+    cols.forEach(function (c) {
+      var col = el('div', 'col ' + c.cls), box = el('div', 'box'), bar = el('div', 'bar');
+      bar.style.height = Math.max(1, c.v / max * 100) + '%';
+      col.appendChild(el('span', 'v', fmt(c.v)));
+      box.appendChild(bar); col.appendChild(box);
+      col.appendChild(el('span', 'k', c.k));
+      chart.appendChild(col);
+    });
+    chart.setAttribute('aria-label', (dia ? '라운드별' : '회차별') + ' 커트라인 막대 그래프. 자세한 값은 아래 표에 있습니다.');
+
+    var table = $('r-table');
+    clear(table);
+    table.appendChild(el('caption', null, dia ? '2026년 다이아 금고 (당첨 최대 23명)' : '2026년 황금 금고 (당첨 최대 1,000명)'));
+    var head = el('tr');
+    [UNIT[v], '날짜', '상품', '커트라인', '최소', '중앙'].forEach(function (t) { head.appendChild(el('th', null, t)); });
+    var thead = el('thead'); thead.appendChild(head); table.appendChild(thead);
+    var body = el('tbody');
+    var cell = function (tr, text, cls) { var td = el('td', cls, text); tr.appendChild(td); return td; };
+    s.recent_results.forEach(function (x) {
+      var tr = el('tr');
+      cell(tr, String(x.round)); cell(tr, x.end_date ? md(x.date) + '~' + md(x.end_date) : mdw(x.date));
+      var pz = cell(tr, x.prize);
+      if (x.is_target && !dia) pz.appendChild(el('span', 'star', ' ★'));
+      cell(tr, fmt(x.cutline), 'n'); cell(tr, fmt(x.min), 'n'); cell(tr, fmt(x.median), 'n');
+      body.appendChild(tr);
+    });
+    s.upcoming.forEach(function (x) {
+      var tr = el('tr', 'fc' + (n && x.round === n.round ? ' next' : ''));
+      cell(tr, String(x.round)); cell(tr, x.end_date !== x.date ? md(x.date) + '~' + md(x.end_date) : mdw(x.date));
+      var pz = cell(tr, x.prize);
+      if (x.is_target && !dia) pz.appendChild(el('span', 'star', ' ★'));
+      cell(tr, '예측 ' + fmt(x.cutline), 'n');
+      var span = cell(tr, '50% 구간 ' + fmt(x.lo50) + '~' + fmt(x.hi50), 'n');
+      span.colSpan = 2;
+      body.appendChild(tr);
+    });
+    table.appendChild(body);
+
+    var oldWrap = $('r-old-wrap'), old = $('r-old');
+    oldWrap.hidden = !dia;
+    clear(old);
+    if (dia) {
+      old.appendChild(el('caption', null, '2025년 다이아 금고 (당첨 22명). 올해 예측의 기준입니다.'));
+      var h2 = el('tr');
+      ['라운드', '', '', '커트라인', '최소', '중앙'].forEach(function (t) { h2.appendChild(el('th', null, t)); });
+      var th2 = el('thead'); th2.appendChild(h2); old.appendChild(th2);
+      var b2 = el('tbody');
+      s.history_2025.forEach(function (x) {
+        var tr = el('tr');
+        cell(tr, String(x.round)); cell(tr, ''); cell(tr, '');
+        cell(tr, fmt(x.cutline), 'n'); cell(tr, fmt(x.min), 'n'); cell(tr, fmt(x.median), 'n');
+        b2.appendChild(tr);
+      });
+      old.appendChild(b2);
+    }
+
+    var sel = $('w-round');
+    clear(sel); clear($('w-out'));
+    s.recent_results.slice().reverse().forEach(function (x) {
+      var o = el('option', null, roundLabel(v, x.round)); o.value = String(x.round); sel.appendChild(o);
+    });
+    $('w-show').disabled = !s.recent_results.length;
+  }
+
+  function showWinners() {
+    var v = S.vault, r = Number($('w-round').value), out = $('w-out');
+    clear(out);
+    out.appendChild(el('p', null, '당첨번호를 불러오는 중…'));
+    if (S.winsState === 'error') S.winsState = 'idle';
+    ensureWins(function (ok) {
+      clear(out);
+      var w = ok ? winnersOf(v, r) : null;
+      if (!w) { out.appendChild(el('p', null, ok ? '이 ' + UNIT[v] + '의 당첨번호가 아직 없습니다.' : '당첨번호(wins.json)를 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.')); return; }
+      var sorted = w.slice().sort(function (a, b) { return a - b; });
+      out.appendChild(el('p', null, r + UNIT[v] + ' 당첨번호 ' + fmt(sorted.length) + '개, 가장 작은 번호 ' + fmt(sorted[0]) + ', 커트라인 ' + fmt(sorted[sorted.length - 1])));
+      out.appendChild(el('div', 'wlist', sorted.join(' ')));
+    });
+  }
+
+  // ---- 연결
+  ['gold', 'dia'].forEach(function (k) {
+    $('tab-' + k).addEventListener('click', function () { if (S.data && S.vault !== k) show(k); });
+  });
+  $('b-draw').addEventListener('click', function () { draw(false); });
+  $('b-exact').addEventListener('click', function () { draw(true); });
+  $('b-copy').addEventListener('click', copyPicks);
+  $('b-save').addEventListener('click', saveTray);
+  $('b-clear').addEventListener('click', clearTray);
+  $('m-form').addEventListener('submit', function (e) { e.preventDefault(); submitMine(false); });
+  $('m-add').addEventListener('click', function () { submitMine(true); });
+  $('w-show').addEventListener('click', showWinners);
+  $('retry').addEventListener('click', load);
+  ['r-min', 'r-max'].forEach(function (id) {
+    $(id).addEventListener('input', function () { if (S.data && nxt()) readRange(model()); });
+    $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') draw(false); });
+  });
+  load();
+})();
+</script>
+</body>
+</html>

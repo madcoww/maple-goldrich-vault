@@ -1,0 +1,6 @@
+# 필수: pick.py, export_web.py, model/report.py, model/vault_model.py
+numpy>=1.26
+
+# 선택: 검증·비교 스크립트를 돌릴 때만 설치하세요.
+# scipy>=1.11          # model/compare_winprob.py (v4·v5 번호 선택 검증)
+# scikit-learn>=1.4    # model/compare_models.py 의 참고용 기계학습 대조군 (없어도 실행됨)

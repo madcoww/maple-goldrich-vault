@@ -1,0 +1,21 @@
+# 파이썬 캐시
+**/__pycache__/
+*.py[cod]
+
+# 개인 기록과 이전 판 백업 (공개하지 않음)
+model/backup_*/
+model/frozen_*.csv
+model/dist_2026.png
+
+# 모델이 쓰지 않는 수집 자료
+data/burning_*.json
+data/population_weekly.json
+
+# 쓰다 만 임시 파일
+*.tmp
+
+# OS · 편집기
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

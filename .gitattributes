@@ -1,0 +1,3 @@
+# 줄바꿈을 바꾸지 않고 디스크에 있는 그대로 저장한다.
+# (data/*.csv 는 CRLF + BOM, 나머지는 LF. 자료·모델 파일의 SHA-256 이 윈도우와 GitHub Actions 에서 같게 유지된다)
+* -text
