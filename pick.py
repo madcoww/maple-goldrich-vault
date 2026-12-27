@@ -2,16 +2,15 @@
 # -*- coding: utf-8 -*-
 """골드리치의 비밀금고 — 추천 번호 15개 뽑기 (v5).
 
-    python pick.py                  황금 금고 분산 추천 15개 (기본, 실행할 때마다 다른 번호)
+    python pick.py                  황금 금고 분산 추천 15개 (실행할 때마다 다른 번호)
     python pick.py --seed 42        같은 자료·같은 시드면 같은 15개
-    python pick.py --exact          model/report.py v5 와 똑같은 고정 15개
     python pick.py --round 12       특정 회차
     python pick.py --plain          번호 15개만 한 줄에 하나씩
     python pick.py --vault dia      다이아 금고 (소표본 참고 예측. 위 옵션 모두 함께 쓸 수 있음)
     python pick.py --update         mesinsa.kr 에서 새 회차 결과를 받아 자료를 갱신한 뒤 추천
     python pick.py --update --no-pick   자료 갱신만 (GitHub Actions 용)
 
-기본이 '분산 추천'인 까닭: 이 게임은 한 명만 고른 번호만 당첨된다. 공개된 도구가 모두에게 같은 15개를
+실행할 때마다 다른 번호를 내는 까닭: 이 게임은 한 명만 고른 번호만 당첨된다. 공개된 도구가 모두에게 같은 15개를
 내주면 그 번호들은 서로 겹쳐 전부 탈락한다. 그래서 v5 후보와 v5 확률식은 그대로 쓰되, 번호를 하나 고를
 때마다 가장 좋은 후보 하나가 아니라 좋은 후보들(이득이 최고 후보의 절반 이상) 사이에서 확률적으로 고른다.
 
@@ -356,12 +355,11 @@ def past_result_line(b, picks):
             + (f" ({', '.join(f'{x:,}' for x in hit)})" if hit else ""))
 
 
-def print_picks(b, picks, rho, m15, mode, seed):
+def print_picks(b, picks, rho, m15, seed):
     for line in header_lines(b):
         print(line)
     print()
-    print("추천 15개 · " + ("모델 고정 최적" + (" (model/report.py v5 와 동일)" if b["vault"] == "gold" else "") if mode == "exact"
-                         else f"분산 추천 (시드 {seed})"))
+    print(f"추천 15개 · 분산 추천 (시드 {seed})")
     for x in picks:
         print(x)
     print()
@@ -374,10 +372,7 @@ def print_picks(b, picks, rho, m15, mode, seed):
     line = past_result_line(b, picks)
     if line:
         print(line)
-    if mode == "exact":
-        print("※ 이 15개는 누가 실행해도 똑같습니다. 여러 사람이 같은 번호를 넣으면 서로 중복 탈락하니 기본 모드(분산 추천)를 권합니다.")
-    else:
-        print(f"※ 실행할 때마다 다른 15개가 나옵니다 (같은 번호끼리 겹쳐 탈락하는 것을 줄이려는 것). 다시 보려면 --seed {seed}")
+    print(f"※ 실행할 때마다 다른 15개가 나옵니다 (같은 번호끼리 겹쳐 탈락하는 것을 줄이려는 것). 다시 보려면 --seed {seed}")
 
 
 # ---------------------------------------------------------------- 자료 갱신
@@ -581,9 +576,8 @@ def update(log=print):
 
 # ---------------------------------------------------------------- 실행
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="골드리치의 비밀금고 추천 번호 15개 (v5). 기본은 실행할 때마다 달라지는 분산 추천.")
+    ap = argparse.ArgumentParser(description="골드리치의 비밀금고 추천 번호 15개 (v5). 실행할 때마다 달라지는 분산 추천.")
     ap.add_argument("--vault", choices=("gold", "dia"), default="gold", help="gold = 황금 금고 (기본), dia = 다이아 금고 (소표본 참고 예측)")
-    ap.add_argument("--exact", action="store_true", help="모델 고정 최적 15개 (누가 실행해도 같음. 황금 금고는 model/report.py v5 와 동일)")
     ap.add_argument("--seed", type=int, help="분산 추천의 시드. 같은 자료·같은 시드면 같은 15개")
     ap.add_argument("--round", type=int, dest="rnd", metavar="N", help="회차 (기본: 결과가 나온 마지막 회차의 다음)")
     ap.add_argument("--plain", action="store_true", help="번호 15개만 한 줄에 하나씩 출력")
@@ -618,17 +612,12 @@ def main(argv=None):
     except PickError as e:
         err(str(e))
         return 2
-    rec = b["rec"]
-    if a.exact:
-        picks, rho, m15, mode, seed = rec["picks"], rec["rho"], rec["m15"], "exact", None
-    else:
-        seed = a.seed if a.seed is not None else secrets.randbelow(10 ** 9)
-        picks, rho, m15 = diversified(rec, np.random.default_rng(seed))
-        mode = "diverse"
+    seed = a.seed if a.seed is not None else secrets.randbelow(10 ** 9)
+    picks, rho, m15 = diversified(b["rec"], np.random.default_rng(seed))
     if a.plain:
         print("\n".join(map(str, picks)))
     else:
-        print_picks(b, picks, rho, m15, mode, seed)
+        print_picks(b, picks, rho, m15, seed)
     return 0
 
 

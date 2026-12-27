@@ -14,7 +14,6 @@ data.json 은 서버 없이 브라우저에서 v5 식 P0 = exp(−ρ·λ(x/c)) �
     herding_zones   쏠림 구간 (lo~hi 번호에 ρ × mult)
     candidates      v5 후보 번호와 ρ(쏠림 배수 포함). 용량 때문에 묶어서 담는다:
                     번호 = x0 + dx 의 누적합, ρ = rho ÷ 10000   (예: x0 15282, dx [0, 13, …], rho [7831, …])
-    exact_picks     model/report.py 와 같은 고정 15개 (+ exact_m15, exact_mean_rho, dep_range)
     rho             ρ 모형 계수 표 (pi, ht, tu, rep, th). 구간을 직접 지정했을 때 후보 밖 번호의 ρ 를 계산하는 데 쓴다
 내용이 그대로면 파일을 다시 쓰지 않는다 (generated_at 만 바뀌는 빈 커밋을 막기 위해).
 """
@@ -69,16 +68,12 @@ def next_section(b, baseline_hi):
     rec = b["rec"]
     lam, cs = rec["tab"]["lam"], rec["cs"]
     out = forecast_row(b["info"], rec["p"], rec["sd"])
-    P = rp.p_matrix(rec["picks"], rec["rho_eff"], cs, lam)
-    d_lo, d_hi = rp.dependence_range(P)
     pool, _ = pick.calm_pool(rec)
     out.update(
         sd=_r(rec["sd"]), model_a=_r(rec["pa"], 0), model_b=_r(rec["pb"], 0), ref_diag=None,
         edges=list(rp.EDGES), lam=[_r(v, 5) for v in lam],
         herding_zones=[dict(label=z["label"], lo=z["lo"], hi=z["hi"], mult=z["mult"]) for z in rec["zones"]],
         cut_quantiles=[round(rec["p"] * math.exp(rec["sd"] * z), 2) for z in _Z_WEB],
-        exact_picks=list(rec["picks"]), exact_m15=_r(rec["m15"]), exact_mean_rho=_r(np.mean(rec["rho"])),
-        dep_range=[_r(d_lo), _r(d_hi)],
         range=[int(rec["range"][0]), int(rec["range"][1])], calm_pool_size=int(len(pool)),
         candidates=pack_candidates(rec["cand"], rec["rho_c"]),
         rho=rho_tables(rec["model"]),

@@ -258,9 +258,7 @@ footer p{margin:4px 0;max-width:80ch}
       <p class="hint" id="r-hint" role="status"></p>
       <div class="actions">
         <button type="button" class="btn primary" id="b-draw">🎲 안 겹치게 15개 뽑기 (분산 추천)</button>
-        <button type="button" class="btn" id="b-exact">🎯 모델 고정 최적 15개</button>
       </div>
-      <p class="warn" id="p-warn" hidden>※ 여러 사람이 같은 고정 번호를 쓰면 중복 탈락합니다</p>
       <p class="warn herd" id="p-herd" role="status" hidden></p>
       <ol class="tickets" id="tickets" aria-label="뽑은 번호. 누르면 입력 완료로 표시됩니다."></ol>
       <p class="empty" id="p-empty" hidden>뽑기 버튼을 누르면 번호 15개가 여기에 나옵니다.</p>
@@ -499,28 +497,18 @@ var VaultCore = (function () {
     return out.sort(function (p, q) { return p.x - q.x; });
   }
 
-  // 직접 지정한 구간에서 ρ 가 낮은 번호. rand 가 없으면 ρ 낮은 순 고정, 있으면 ρ 가 가장 낮은 후보에 가까울수록 잘 뽑히게.
+  // 직접 지정한 구간에서 ρ 가 낮은 번호를 뽑는다. ρ 가 가장 낮은 후보에 가까울수록 잘 뽑힌다 (누를 때마다 다른 번호).
   function pickInRange(lo, hi, m, rand) {
-    var cand = makeCandidates(lo, hi, m), n = cand.length, pk = m.pk, xs = new Int32Array(n), chosen = [], i, j, ok, w, tot, rmin, step;
+    var cand = makeCandidates(lo, hi, m), n = cand.length, pk = m.pk, xs = new Int32Array(n), chosen = [], i, j, ok, tot, rmin, step;
+    var w = new Float64Array(n);
     for (i = 0; i < n; i++) xs[i] = cand[i].x;
-    if (!rand) {
-      var order = [];
-      for (i = 0; i < n; i++) order.push(i);
-      order.sort(function (p, q) { return cand[p].rho - cand[q].rho || cand[p].x - cand[q].x; });
-      for (i = 0; i < n && chosen.length < pk.n_pick; i++) {
-        ok = allowedMask(xs, chosen, pk);
-        if (ok[order[i]]) chosen.push(order[i]);
-      }
-    } else {
-      w = new Float64Array(n);
-      for (step = 0; step < pk.n_pick; step++) {
-        ok = allowedMask(xs, chosen, pk); rmin = Infinity;
-        for (j = 0; j < n; j++) if (ok[j] && cand[j].rho < rmin) rmin = cand[j].rho;
-        if (rmin === Infinity) break;
-        tot = 0;
-        for (j = 0; j < n; j++) { w[j] = ok[j] ? Math.max(0, 1 - (cand[j].rho - rmin) * m.lamRef / pk.spread) : 0; tot += w[j]; }
-        chosen.push(sample(w, n, tot, rand));
-      }
+    for (step = 0; step < pk.n_pick; step++) {
+      ok = allowedMask(xs, chosen, pk); rmin = Infinity;
+      for (j = 0; j < n; j++) if (ok[j] && cand[j].rho < rmin) rmin = cand[j].rho;
+      if (rmin === Infinity) break;
+      tot = 0;
+      for (j = 0; j < n; j++) { w[j] = ok[j] ? Math.max(0, 1 - (cand[j].rho - rmin) * m.lamRef / pk.spread) : 0; tot += w[j]; }
+      chosen.push(sample(w, n, tot, rand));
     }
     return chosen.map(function (k) { return cand[k]; }).sort(function (p, q) { return p.x - q.x; });
   }
@@ -814,19 +802,17 @@ var VaultCore = (function () {
     hint.className = 'hint';
     hint.textContent = n ? '비워 두면 모델이 예측한 구간(' + fmt(n.range[0]) + '~' + fmt(n.range[1]) + ')에서 뽑습니다.' : '';
   }
-  function draw(fixed) {
-    var v = S.vault, n = nxt(), m = model(), r = readRange(m), picks, mode;
+  function draw() {
+    var v = S.vault, m = model(), r = readRange(m), picks, mode;
     if (r === false) return;
     if (r) {
-      picks = Core.pickInRange(r.lo, r.hi, m, fixed ? null : rand);
-      mode = fixed ? 'range-fixed' : 'range-spread';
+      picks = Core.pickInRange(r.lo, r.hi, m, rand);
+      mode = 'range';
       if (!picks.length) {
         $('r-hint').className = 'hint err';
         $('r-hint').textContent = '이 구간에는 추천할 수 있는 번호가 없습니다. 구간을 넓혀 보세요.';
         return;
       }
-    } else if (fixed) {
-      picks = n.exact_picks.map(function (x) { return { x: x, rho: m.rhoOf(x) }; }); mode = 'exact';
     } else {
       picks = Core.drawSpread(m, rand); mode = 'spread';
     }
@@ -857,7 +843,6 @@ var VaultCore = (function () {
     clear(list); clear(stats);
     var has = tray && tray.picks.length > 0;
     $('p-empty').hidden = has;
-    $('p-warn').hidden = !(has && tray.mode === 'exact');
     $('p-herd').hidden = true;
     ['b-copy', 'b-clear'].forEach(function (id) { $(id).disabled = !has; });
     $('p-fine').textContent = ''; $('p-done').textContent = '';
@@ -869,8 +854,7 @@ var VaultCore = (function () {
       herd.hidden = false;
       herd.textContent = '※ 쏠림 구간 번호 ' + hot.length + '개 포함' + (hot.length < nums.length ? ' (' + hot.map(fmt).join(', ') + '). ' : ' (뽑은 번호 전부). ')
         + (tray.range ? '구간을 직접 지정하면 쏠림 구간(이전 커트라인 바로 아래)을 빼지 않고 ρ만 높여서 봅니다. 피하려면 구간을 비우고 분산 추천으로 뽑으세요.'
-          : tray.mode === 'kept' ? '이전 커트라인 바로 아래라 평소보다 많이 몰리는 번호입니다.'
-          : '이전 커트라인 바로 아래라 평소보다 많이 몰리는 번호입니다. 분산 추천은 이 구간을 쓰지 않습니다.');
+          : '이전 커트라인 바로 아래라 평소보다 많이 몰리는 번호입니다.');
     }
     tray.picks.forEach(function (p, i) {
       var li = el('li'), b = el('button', 'ticket'), meta = el('span', 't-meta');
@@ -893,9 +877,8 @@ var VaultCore = (function () {
       b.addEventListener('click', function () { toggleDone(p.x); });
       li.appendChild(b); list.appendChild(li);
     });
-    var exact = tray.mode === 'exact';
-    var m15 = exact ? n.exact_m15 : ev.m15;
-    var meanRho = exact ? n.exact_mean_rho : rhos.reduce(function (a, c) { return a + c; }, 0) / rhos.length;
+    var m15 = ev.m15;
+    var meanRho = rhos.reduce(function (a, c) { return a + c; }, 0) / rhos.length;
     var meanIn = ev.inCut.reduce(function (a, c) { return a + c; }, 0) / ev.inCut.length;
     var stat = function (label, value, small) {
       var d = el('div'), dd = el('dd', null, value);
@@ -914,9 +897,8 @@ var VaultCore = (function () {
     }
     var fine = [];
     if (tray.mode === 'spread') fine.push('누를 때마다 다른 15개가 나옵니다. 같은 도구를 쓰는 사람끼리 번호가 겹치는 것을 줄이려는 것입니다.');
-    if (tray.mode === 'exact') fine.push('누가 눌러도 같은 15개입니다.');
     if (tray.mode === 'kept') fine.push('이 브라우저에서 마지막으로 뽑아 둔 번호입니다. 새로 뽑으려면 뽑기 버튼을 누르세요.');
-    if (tray.range) fine.push('지정한 구간 ' + fmt(tray.range.lo) + '~' + fmt(tray.range.hi) + ' 안에서 ρ가 낮은 번호입니다' + (tray.mode === 'range-fixed' ? ' (누가 눌러도 같은 번호).' : '.'));
+    if (tray.range) fine.push('지정한 구간 ' + fmt(tray.range.lo) + '~' + fmt(tray.range.hi) + ' 안에서 ρ가 낮은 번호입니다.');
     if (nums.length < pk.n_pick && tray.mode !== 'kept') fine.push('간격 20을 지키면서 고를 수 있는 번호가 ' + nums.length + '개뿐입니다. 구간을 넓히면 15개를 채울 수 있습니다.');
     fine.push('확률은 ' + pk.note + (dia ? '. 다이아 금고는 당첨이 최대 23명뿐이라 이 값은 특히 불확실합니다.' : '.'));
     if (!dia && n.baseline) fine.push('아무 번호나 15개 넣었을 때(1~' + fmt(n.baseline.prev_max) + ')의 같은 추정은 ' + pct(n.baseline.random_m15, 1) + '입니다.');
@@ -1055,15 +1037,14 @@ var VaultCore = (function () {
   ['gold', 'dia'].forEach(function (k) {
     $('tab-' + k).addEventListener('click', function () { if (S.data && S.vault !== k) show(k); });
   });
-  $('b-draw').addEventListener('click', function () { draw(false); });
-  $('b-exact').addEventListener('click', function () { draw(true); });
+  $('b-draw').addEventListener('click', draw);
   $('b-copy').addEventListener('click', copyPicks);
   $('b-clear').addEventListener('click', clearTray);
   $('w-show').addEventListener('click', showWinners);
   $('retry').addEventListener('click', load);
   ['r-min', 'r-max'].forEach(function (id) {
     $(id).addEventListener('input', function () { if (S.data && nxt()) readRange(model()); });
-    $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') draw(false); });
+    $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') draw(); });
   });
   load();
 })();
