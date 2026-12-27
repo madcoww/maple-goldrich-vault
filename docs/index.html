@@ -47,7 +47,6 @@ h1{font-size:19px;line-height:1.3;margin:0;font-weight:700}
 .sum-prize{margin:2px 0 0;font-size:26px;line-height:1.25;font-weight:800}
 .badge{display:inline-block;vertical-align:middle;margin-left:10px;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:700;
   background:var(--acc-soft);color:var(--acc);border:1px solid var(--acc-deep)}
-.badge.plain{color:var(--fog);border-color:var(--seam);background:transparent}
 .deadline{text-align:right;color:var(--fog);font-size:14px}
 .deadline strong{display:block;color:var(--paper);font:700 22px/1.2 var(--num);font-variant-numeric:tabular-nums}
 .cut{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-top:20px}
@@ -136,25 +135,6 @@ h2{font-size:21px;line-height:1.3;margin:0 0 6px;font-weight:800}
 /* 아래 구역 */
 .sec{padding-top:34px;padding-bottom:6px}
 .sec + .sec{margin-top:22px;border-top:1px solid var(--seam)}
-.mform{display:grid;gap:10px;max-width:640px}
-.mform select,.mform textarea{width:100%;padding:10px 12px;background:var(--plate);border:1px solid var(--seam);border-radius:6px}
-.mform textarea{font-family:var(--num);font-size:17px;resize:vertical;min-height:84px}
-.mform textarea::placeholder{font-family:var(--ui);font-size:14.5px;color:#667086}
-.mform .row{display:flex;flex-wrap:wrap;gap:10px}
-.saved{margin-top:18px;display:grid;gap:14px}
-.saved-item{border:1px solid var(--seam);border-radius:8px;padding:12px 14px;background:var(--plate)}
-.saved-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
-.saved-head strong{font-size:16px}
-.saved-head .res{font-size:14.5px;color:var(--fog)}
-.saved-head .res.win{color:var(--ok);font-weight:700}
-.saved-head .btn{margin-left:auto}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none}
-.chips li{padding:2px 9px;border-radius:5px;border:1px solid var(--seam);font:15px var(--num);font-variant-numeric:tabular-nums}
-.chips li small{font:12px var(--ui);margin-left:6px;color:var(--fog)}
-.chips li.win{border-color:var(--ok);color:var(--ok);font-weight:700}
-.chips li.win small{color:var(--ok)}
-.chips li.dup{color:#b9c0cc}
-.chips li.over{color:#7b8496;border-style:dashed}
 .chart{display:flex;align-items:flex-end;gap:5px;height:170px;margin:8px 0 6px}
 .chart .col{flex:1 1 0;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center}
 .chart .v{font:11.5px var(--num);color:var(--fog);white-space:nowrap}
@@ -288,28 +268,10 @@ footer p{margin:4px 0;max-width:80ch}
       <p class="fine" id="p-fine"></p>
       <div class="actions2">
         <button type="button" class="btn" id="b-copy">📋 15개 번호 복사</button>
-        <button type="button" class="btn" id="b-save">💾 내 번호로 저장</button>
         <button type="button" class="btn" id="b-clear">🗑️ 비우기</button>
         <span class="done-count" id="p-done"></span>
       </div>
     </div>
-  </section>
-
-  <section class="wrap sec" id="mine" hidden>
-    <h2>내 번호와 당첨 확인</h2>
-    <p class="sub">번호는 이 브라우저에만 저장됩니다. 결과가 나온 회차는 실제 당첨번호와 하나씩 대조해 당첨, 중복 탈락, 커트라인 초과로 알려 줍니다.</p>
-    <form class="mform" id="m-form">
-      <label for="m-round">회차</label>
-      <select id="m-round"></select>
-      <label for="m-text">직접 응모한 번호</label>
-      <textarea id="m-text" placeholder="쉼표나 줄바꿈으로 구분해 붙여 넣으세요. 21000~21014 처럼 이어진 번호는 범위로 쓸 수 있습니다."></textarea>
-      <div class="row">
-        <button type="submit" class="btn" id="m-save">이 회차 번호로 저장</button>
-        <button type="button" class="btn" id="m-add">저장된 번호에 추가</button>
-      </div>
-      <p class="hint" id="m-msg" role="status"></p>
-    </form>
-    <div class="saved" id="m-list"></div>
   </section>
 
   <section class="wrap sec" id="results" hidden>
@@ -563,29 +525,6 @@ var VaultCore = (function () {
     return chosen.map(function (k) { return cand[k]; }).sort(function (p, q) { return p.x - q.x; });
   }
 
-  // "18160, 19030\n21000~21014" → 정렬된 번호 목록. 읽지 못한 항목은 bad 에 모은다.
-  function parseNumbers(text, xMax, limit) {
-    var seen = new Set(), bad = [], toks = String(text).split(/[\s,;]+/), i, t, mt, a, b, v;
-    for (i = 0; i < toks.length; i++) {
-      t = toks[i];
-      if (!t) continue;
-      mt = /^(\d{1,7})(?:[~\-](\d{1,7}))?$/.exec(t);
-      if (!mt) { bad.push(t); continue; }
-      a = Number(mt[1]); b = mt[2] === undefined ? a : Number(mt[2]);
-      if (a < 1 || b > xMax || b < a || b - a > 500) { bad.push(t); continue; }
-      for (v = a; v <= b; v++) seen.add(v);
-    }
-    var nums = Array.from(seen).sort(function (p, q) { return p - q; });
-    return { nums: nums.slice(0, limit), bad: bad, cut: nums.length > limit };
-  }
-
-  // 내 번호를 실제 당첨번호와 대조: win = 당첨, dup = 커트라인 이내인데 겹쳐서 탈락, over = 커트라인 초과
-  function judge(nums, winners) {
-    var set = new Set(winners), cut = 0, i;
-    for (i = 0; i < winners.length; i++) if (winners[i] > cut) cut = winners[i];
-    return nums.map(function (x) { return { x: x, status: set.has(x) ? 'win' : (x <= cut ? 'dup' : 'over') }; });
-  }
-
   // wins.json 은 {"gold": {"회차": [번호…]}, "dia": {…}} 꼴이다. 회차 번호로만 찾는다 (순서로 세지 않는다).
   // 앞 회차가 빠져 있어도 다른 회차의 번호를 돌려주지 않는다.
   function winnersOf(wins, vault, round) {
@@ -602,7 +541,7 @@ var VaultCore = (function () {
 
   return { catOf: catOf, isExcluded: isExcluded, rhoRaw: rhoRaw, zoneMult: zoneMult, prepare: prepare, evaluate: evaluate,
            allowedMask: allowedMask, drawSpread: drawSpread, makeCandidates: makeCandidates, pickInRange: pickInRange,
-           parseNumbers: parseNumbers, judge: judge, winnersOf: winnersOf, inHerd: inHerd };
+           winnersOf: winnersOf, inHerd: inHerd };
 })();
 /*CORE-END*/
 </script>
@@ -611,7 +550,7 @@ var VaultCore = (function () {
   'use strict';
   var Core = VaultCore;
   var STORE_KEY = 'goldrich-vault-v1';
-  var MAX_SAVED = 300, MAX_WIDTH = 300000;
+  var MAX_WIDTH = 300000;
   var WD = '일월화수목금토';
   var UNIT = { gold: '회차', dia: '라운드' };
   var S = { data: null, vault: location.hash === '#dia' ? 'dia' : 'gold', models: {}, tray: {}, wins: null, winsState: 'idle', store: loadStore() };
@@ -642,12 +581,13 @@ var VaultCore = (function () {
 
   // ---- 저장소 (이 브라우저에만)
   function loadStore() {
-    var base = { my: { gold: {}, dia: {} }, done: { gold: {}, dia: {} } };
+    // tray = 마지막으로 뽑아 둔 번호, done = 그중 입력 완료로 표시한 번호. 금고·회차별로 둔다.
+    var base = { tray: { gold: {}, dia: {} }, done: { gold: {}, dia: {} } };
     try {
       var s = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
-      if (s && s.my && s.done) {
+      if (s && s.tray && s.done) {
         ['gold', 'dia'].forEach(function (v) {
-          Object.keys(s.my[v] || {}).forEach(function (r) { base.my[v][r] = cleanNums(s.my[v][r]); });
+          Object.keys(s.tray[v] || {}).forEach(function (r) { base.tray[v][r] = cleanNums(s.tray[v][r]); });
           Object.keys(s.done[v] || {}).forEach(function (r) { base.done[v][r] = cleanNums(s.done[v][r]); });
         });
       }
@@ -655,7 +595,7 @@ var VaultCore = (function () {
     return base;
   }
   function cleanNums(a) {
-    return Array.isArray(a) ? a.filter(function (x) { return Number.isInteger(x) && x >= 1 && x <= 9999999; }).slice(0, MAX_SAVED) : [];
+    return Array.isArray(a) ? a.filter(function (x) { return Number.isInteger(x) && x >= 1 && x <= 9999999; }).slice(0, 15) : [];
   }
   function saveStore() {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(S.store)); return true; } catch (e) { return false; }
@@ -691,7 +631,7 @@ var VaultCore = (function () {
         if (!d || !d.gold || !d.dia || !d.picker) throw new Error('자료 형식이 예상과 다릅니다');
         S.data = d;
         $('loading').hidden = true;
-        ['picker', 'mine', 'results', 'summary'].forEach(function (id) { $(id).hidden = false; });
+        ['picker', 'results', 'summary'].forEach(function (id) { $(id).hidden = false; });
         $('f-gen').textContent = '자료 생성 ' + d.generated_at.replace('T', ' ').slice(0, 16) + ' (한국 시각), 모델 ' + d.model_version;
         show(S.vault);
         setInterval(tick, 1000);
@@ -712,12 +652,6 @@ var VaultCore = (function () {
       .catch(function () { S.winsState = 'error'; S.winsWait.forEach(function (f) { f(false); }); });
   }
   function winnersOf(v, r) { return Core.winnersOf(S.wins, v, r); }
-  // 그 회차의 결과가 나와 있는지. 예측용 latest_round(1회차부터 이어진 마지막 회차)가 아니라
-  // 결과 표(recent_results)에 그 회차가 있는지와, 불러온 당첨번호에 그 회차 열쇠가 있는지로 가린다.
-  // 앞 회차가 덜 모여 latest_round 가 멈춰 있어도 뒤 회차는 제 번호로 판정된다.
-  function hasResult(v, r) {
-    return sec(v).recent_results.some(function (x) { return x.round === r; }) || !!winnersOf(v, r);
-  }
 
   // ---- 금고 전환
   function show(v) {
@@ -727,12 +661,13 @@ var VaultCore = (function () {
     ['gold', 'dia'].forEach(function (k) { $('tab-' + k).setAttribute('aria-selected', String(k === v)); });
     $('r-min').value = ''; $('r-max').value = ''; $('r-hint').className = 'hint';
     if (nxt() && !S.tray[v]) initTray(v);
-    renderSummary(); renderPicker(); renderMine(); renderResults();
+    renderSummary(); renderPicker(); renderResults();
   }
   function initTray(v) {
-    var n = nxt(v), saved = S.store.my[v][n.round], m = model(v);
-    if (saved && saved.length && saved.length <= S.data.picker.n_pick) {
-      setTray(v, saved.map(function (x) { return { x: x, rho: m.rhoOf(x) }; }), 'saved', true);
+    // 이 회차에 뽑아 둔 번호가 있으면 그대로 보여 준다 (옮겨 적는 도중 새로 고쳐도 번호와 입력 완료 표시가 남게)
+    var n = nxt(v), kept = S.store.tray[v][n.round], m = model(v);
+    if (kept && kept.length && kept.length <= S.data.picker.n_pick) {
+      setTray(v, kept.map(function (x) { return { x: x, rho: m.rhoOf(x) }; }), 'kept', true);
     } else {
       setTray(v, Core.drawSpread(m, rand), 'spread', false);
     }
@@ -741,7 +676,8 @@ var VaultCore = (function () {
     var n = nxt(v), done = keepDone ? (S.store.done[v][n.round] || []) : [];
     var have = picks.map(function (p) { return p.x; });
     S.tray[v] = { picks: picks, mode: mode, range: range || null, done: done.filter(function (x) { return have.indexOf(x) >= 0; }) };
-    S.store.done[v][n.round] = S.tray[v].done.slice();
+    S.store.tray[v] = {}; S.store.done[v] = {};                 // 지난 회차 것은 남기지 않는다
+    if (have.length) { S.store.tray[v][n.round] = have; S.store.done[v][n.round] = S.tray[v].done.slice(); }
     saveStore();
   }
 
@@ -782,9 +718,8 @@ var VaultCore = (function () {
     $('s-round').textContent = n.round + UNIT[v] + ' ' + mdw(n.date) + (n.end_date !== n.date ? ' ~ ' + mdw(n.end_date) : '');
     $('s-prize').textContent = n.prize;
     var badge = $('s-badge');
-    badge.hidden = dia;
-    badge.className = 'badge' + (n.is_target ? '' : ' plain');
-    badge.textContent = n.is_target ? '★ 목표 상품' : '목표 상품 아님';
+    badge.hidden = dia || !n.is_target;
+    badge.textContent = '★ 목표 상품';
     $('s-cut').textContent = fmt(n.cutline);
     var int = $('s-int');
     clear(int);
@@ -924,7 +859,7 @@ var VaultCore = (function () {
     $('p-empty').hidden = has;
     $('p-warn').hidden = !(has && tray.mode === 'exact');
     $('p-herd').hidden = true;
-    ['b-copy', 'b-save', 'b-clear'].forEach(function (id) { $(id).disabled = !has; });
+    ['b-copy', 'b-clear'].forEach(function (id) { $(id).disabled = !has; });
     $('p-fine').textContent = ''; $('p-done').textContent = '';
     if (!has) return;
     var m = model(), nums = tray.picks.map(function (p) { return p.x; }), rhos = tray.picks.map(function (p) { return p.rho; });
@@ -934,7 +869,7 @@ var VaultCore = (function () {
       herd.hidden = false;
       herd.textContent = '※ 쏠림 구간 번호 ' + hot.length + '개 포함' + (hot.length < nums.length ? ' (' + hot.map(fmt).join(', ') + '). ' : ' (뽑은 번호 전부). ')
         + (tray.range ? '구간을 직접 지정하면 쏠림 구간(이전 커트라인 바로 아래)을 빼지 않고 ρ만 높여서 봅니다. 피하려면 구간을 비우고 분산 추천으로 뽑으세요.'
-          : tray.mode === 'saved' ? '이전 커트라인 바로 아래라 평소보다 많이 몰리는 번호입니다.'
+          : tray.mode === 'kept' ? '이전 커트라인 바로 아래라 평소보다 많이 몰리는 번호입니다.'
           : '이전 커트라인 바로 아래라 평소보다 많이 몰리는 번호입니다. 분산 추천은 이 구간을 쓰지 않습니다.');
     }
     tray.picks.forEach(function (p, i) {
@@ -980,9 +915,9 @@ var VaultCore = (function () {
     var fine = [];
     if (tray.mode === 'spread') fine.push('누를 때마다 다른 15개가 나옵니다. 같은 도구를 쓰는 사람끼리 번호가 겹치는 것을 줄이려는 것입니다.');
     if (tray.mode === 'exact') fine.push('누가 눌러도 같은 15개입니다.');
-    if (tray.mode === 'saved') fine.push('저장해 둔 내 번호입니다.');
+    if (tray.mode === 'kept') fine.push('이 브라우저에서 마지막으로 뽑아 둔 번호입니다. 새로 뽑으려면 뽑기 버튼을 누르세요.');
     if (tray.range) fine.push('지정한 구간 ' + fmt(tray.range.lo) + '~' + fmt(tray.range.hi) + ' 안에서 ρ가 낮은 번호입니다' + (tray.mode === 'range-fixed' ? ' (누가 눌러도 같은 번호).' : '.'));
-    if (nums.length < pk.n_pick && tray.mode !== 'saved') fine.push('간격 20을 지키면서 고를 수 있는 번호가 ' + nums.length + '개뿐입니다. 구간을 넓히면 15개를 채울 수 있습니다.');
+    if (nums.length < pk.n_pick && tray.mode !== 'kept') fine.push('간격 20을 지키면서 고를 수 있는 번호가 ' + nums.length + '개뿐입니다. 구간을 넓히면 15개를 채울 수 있습니다.');
     fine.push('확률은 ' + pk.note + (dia ? '. 다이아 금고는 당첨이 최대 23명뿐이라 이 값은 특히 불확실합니다.' : '.'));
     if (!dia && n.baseline) fine.push('아무 번호나 15개 넣었을 때(1~' + fmt(n.baseline.prev_max) + ')의 같은 추정은 ' + pct(n.baseline.random_m15, 1) + '입니다.');
     $('p-fine').textContent = fine.join(' ');
@@ -1017,109 +952,10 @@ var VaultCore = (function () {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback); else fallback();
   }
 
-  function saveTray() {
-    var v = S.vault, tray = S.tray[v], n = nxt();
-    if (!tray || !tray.picks.length) return;
-    S.store.my[v][n.round] = tray.picks.map(function (p) { return p.x; });
-    toast(saveStore() ? n.round + UNIT[v] + ' 번호 ' + tray.picks.length + '개를 저장했습니다' : '이 브라우저에서는 저장할 수 없습니다');
-    renderMine();
-  }
-
   function clearTray() {
     var v = S.vault;
     setTray(v, [], 'empty', false);
     renderPicker(); renderRuler();
-  }
-
-  // ---- 내 번호
-  function renderMine() {
-    var v = S.vault, s = sec(), sel = $('m-round'), n = nxt(), r;
-    clear(sel);
-    for (r = 1; r <= s.rounds; r++) {
-      var o = el('option', null, roundLabel(v, r));
-      o.value = String(r);
-      sel.appendChild(o);
-    }
-    sel.value = String(n ? n.round : Math.max(1, s.latest_round));
-    $('m-msg').textContent = ''; $('m-msg').className = 'hint';
-    renderSaved();
-  }
-
-  function renderSaved() {
-    var v = S.vault, box = $('m-list'), my = S.store.my[v];
-    clear(box);
-    var rounds = Object.keys(my).map(Number).filter(function (r) { return my[r] && my[r].length; }).sort(function (a, b) { return b - a; });
-    if (!rounds.length) {
-      box.appendChild(el('p', 'empty', '저장한 번호가 없습니다. 위에서 뽑은 15개를 저장하거나 직접 응모한 번호를 적어 두면, 결과가 나온 뒤 여기에서 당첨 여부를 볼 수 있습니다.'));
-      return;
-    }
-    var needWins = rounds.some(function (r) { return hasResult(v, r); });
-    rounds.forEach(function (r) {
-      var item = el('div', 'saved-item'), head = el('div', 'saved-head'), res = el('span', 'res'), del = el('button', 'btn small', '삭제');
-      var chips = el('ul', 'chips'), nums = my[r], judged = null;
-      head.appendChild(el('strong', null, roundLabel(v, r)));
-      if (!hasResult(v, r)) {
-        res.textContent = nums.length + '개 저장됨, 결과 대기 중';
-      } else if (S.winsState === 'error') {
-        res.textContent = '당첨번호를 불러오지 못했습니다';
-        var again = el('button', 'btn small', '다시 시도');
-        again.type = 'button';
-        again.addEventListener('click', function () { S.winsState = 'idle'; renderSaved(); });
-        head.appendChild(res); res = again;
-      } else if (!S.wins) {
-        res.textContent = '당첨번호와 대조하는 중…';
-      } else {
-        var w = winnersOf(v, r);
-        if (!w) res.textContent = nums.length + '개 저장됨, 이 ' + UNIT[v] + ' 당첨번호가 아직 없습니다';
-        else {
-          judged = Core.judge(nums, w);
-          var c = { win: 0, dup: 0, over: 0 };
-          judged.forEach(function (j) { c[j.status]++; });
-          res.textContent = (c.win ? '🎉 당첨 ' + c.win + '개, ' : '당첨 없음, ') + '중복 탈락 ' + c.dup + '개, 커트라인 초과 ' + c.over + '개';
-          if (c.win) res.className = 'res win';
-        }
-      }
-      head.appendChild(res);
-      del.type = 'button';
-      del.setAttribute('aria-label', r + UNIT[v] + ' 저장 번호 삭제');
-      del.addEventListener('click', function () {
-        delete S.store.my[v][r]; saveStore(); renderSaved(); toast(r + UNIT[v] + ' 번호를 삭제했습니다');
-      });
-      head.appendChild(del);
-      item.appendChild(head);
-      var word = { win: '당첨', dup: '중복 탈락', over: '커트라인 초과' };
-      nums.forEach(function (x, i) {
-        var li = el('li', judged ? judged[i].status : null, String(x));
-        if (judged) li.appendChild(el('small', null, word[judged[i].status]));
-        chips.appendChild(li);
-      });
-      item.appendChild(chips);
-      box.appendChild(item);
-    });
-    if (needWins && !S.wins && S.winsState !== 'error') ensureWins(function () { if (S.vault === v) renderSaved(); });
-  }
-
-  function submitMine(merge) {
-    var v = S.vault, r = Number($('m-round').value), msg = $('m-msg'), pk = S.data.picker;
-    var parsed = Core.parseNumbers($('m-text').value, pk.x_max, MAX_SAVED);
-    msg.className = 'hint';
-    if (!parsed.nums.length) {
-      msg.className = 'hint err';
-      msg.textContent = parsed.bad.length ? '읽지 못했습니다: ' + parsed.bad.slice(0, 5).join(', ') + '. 번호는 숫자로, 범위는 21000~21014 처럼 적어 주세요.' : '저장할 번호를 적어 주세요.';
-      return;
-    }
-    var nums = parsed.nums;
-    if (merge) {
-      var set = new Set((S.store.my[v][r] || []).concat(nums));
-      nums = Array.from(set).sort(function (a, b) { return a - b; }).slice(0, MAX_SAVED);
-    }
-    S.store.my[v][r] = nums;
-    var ok = saveStore();
-    msg.textContent = (ok ? r + UNIT[v] + '에 ' + nums.length + '개를 저장했습니다.' : '이 브라우저에서는 저장할 수 없습니다.') +
-      (parsed.bad.length ? ' 읽지 못한 항목: ' + parsed.bad.slice(0, 5).join(', ') + '.' : '') +
-      (parsed.cut ? ' 한 ' + UNIT[v] + '에 ' + MAX_SAVED + '개까지만 저장합니다.' : '');
-    if (ok) $('m-text').value = '';
-    renderSaved();
   }
 
   // ---- 결과
@@ -1222,10 +1058,7 @@ var VaultCore = (function () {
   $('b-draw').addEventListener('click', function () { draw(false); });
   $('b-exact').addEventListener('click', function () { draw(true); });
   $('b-copy').addEventListener('click', copyPicks);
-  $('b-save').addEventListener('click', saveTray);
   $('b-clear').addEventListener('click', clearTray);
-  $('m-form').addEventListener('submit', function (e) { e.preventDefault(); submitMine(false); });
-  $('m-add').addEventListener('click', function () { submitMine(true); });
   $('w-show').addEventListener('click', showWinners);
   $('retry').addEventListener('click', load);
   ['r-min', 'r-max'].forEach(function (id) {

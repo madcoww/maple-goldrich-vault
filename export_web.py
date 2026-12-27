@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """웹 뽑기 페이지(docs/index.html)가 읽는 자료를 만든다.
 
-    python export_web.py        →  docs/data.json (예측·후보·ρ 표, 150KB 이하), docs/wins.json (2026 당첨번호, 내 번호 대조용)
+    python export_web.py        →  docs/data.json (예측·후보·ρ 표, 150KB 이하), docs/wins.json (2026 당첨번호, 페이지의 당첨번호 보기용)
 
 wins.json 은 회차 번호를 열쇠로 쓴다: {"gold": {"1": [...], "2": [...]}, "dia": {"1": [...]}}.
 번호가 정원만큼 모인 회차만 담고, 앞 회차가 빠져 있어도 뒤 회차의 열쇠는 그대로다 (순서로 세지 않는다).
