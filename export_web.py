@@ -15,6 +15,7 @@ data.json 은 서버 없이 브라우저에서 v5 식 P0 = exp(−ρ·λ(x/c)) �
     candidates      v5 후보 번호와 ρ(쏠림 배수 포함). 용량 때문에 묶어서 담는다:
                     번호 = x0 + dx 의 누적합, ρ = rho ÷ 10000   (예: x0 15282, dx [0, 13, …], rho [7831, …])
     rho             ρ 모형 계수 표 (pi, ht, tu, rep, th). 구간을 직접 지정했을 때 후보 밖 번호의 ρ 를 계산하는 데 쓴다
+                    rep 는 반복 구조 범주별 계수 12개 (v5.1. 순서는 rho_model.REP_NAMES, 페이지의 catOf 가 같은 규칙으로 범주를 낸다)
 내용이 그대로면 파일을 다시 쓰지 않는다 (generated_at 만 바뀌는 빈 커밋을 막기 위해).
 """
 import contextlib
@@ -58,9 +59,9 @@ def pack_candidates(cand, rho_c):
 
 
 def rho_tables(model):
-    e = [round(float(v), 6) for v in model.eta]
+    e = [round(float(v), 8) for v in model.eta]       # 8자리: 브라우저 ρ 가 파이썬 ρ 와 1e-6 안쪽으로 맞도록 (6자리면 ρ 큰 번호에서 3e-6 까지 벌어진다)
     return dict(pi=model.pi, use_th=bool(model.use_th), ht=e[rm.O_HT:rm.O_HT + 100], tu=e[rm.O_TU:rm.O_TU + 100],
-                rep=e[rm.O_REP:rm.O_REP + 10], th=e[rm.O_TH:rm.O_TH + 100])
+                rep=e[rm.O_REP:rm.O_REP + rm.N_REP], th=e[rm.O_TH:rm.O_TH + 100])
 
 
 def next_section(b, baseline_hi):
@@ -150,7 +151,7 @@ def dia_section():
 def build_payload():
     return dict(
         generated_at=datetime.now(pick.KST).isoformat(timespec="seconds"),
-        model_version="v5", source="mesinsa.kr/vault",
+        model_version=rm.VERSION, source="mesinsa.kr/vault",
         event=dict(year=YEAR, start=_iso(vm.START[YEAR]), end=_iso(vm.rdate(YEAR, vm.LAST_ROUND))),
         picker=dict(n_pick=rp.N_PICK, gap=rp.GAP, max_same_end3=rp.MAX_SAME_END3, spread=pick.SPREAD, block=rp.BLOCK, per_block=rp.PER_BLOCK,
                     x_min=rm.X_MIN, x_max=rp.X_MAX, meme_last4=list(rm.MEME_LAST4), note=rp.NOTE),

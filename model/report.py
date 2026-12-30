@@ -1,7 +1,9 @@
-"""t회차 추천 15장과 당첨확률 추정 (v5, 2026-12-27. 이전 판: backup_20261227_v4/).
+"""t회차 추천 15장과 당첨확률 추정 (v5.1, 2026-12-30. 이전 판: backup_20261230_v5/ (v5), backup_20261227_v4/ (v4)).
 
 v4 → v5: 번호 인기 모형 ρ 와 쏠림 배수만 바뀌었다 (rho_model.py 설명 참조). 커트라인 예측, 위치 분포, 후보·선택 방식,
 사전 기록 규칙은 v4 그대로다.
+v5 → v5.1: 번호 인기 모형 ρ 의 반복 구조 범주만 10 → 12개로 바뀌었다 (끝 세 자리 0X0 을 따로 둔다. rho_model.py 설명 참조).
+이 파일의 계산은 v5 그대로이고, 아래 설명에서 'v5' 라고 한 것은 v5.1 에도 그대로 해당한다.
 
 사용법: py report.py [회차] [--freeze] [--force] [--settle]
   회차를 생략하면 2026년 다음 회차.
@@ -40,7 +42,7 @@ import rho_model as rm
 HERE = Path(__file__).resolve().parent
 FROZEN = HERE / "frozen_test.csv"
 PICKS = HERE / "frozen_picks.csv"
-MODEL_NAME = "최종v5"
+MODEL_NAME = "최종" + rm.VERSION            # 최종v5.1 (frozen_*.csv 의 모델 칸에 그대로 적힌다. 이전 기록의 '최종v5' 는 v5 로 낸 것)
 NOTE = "포아송 구조 모형 추정치 (가정 기반, 관측 당첨률 아님)"
 
 N_Q = 1024                                  # 커트라인 분포 분위수 개수
@@ -502,16 +504,16 @@ def main():
         v = np.array(rec["v4"])
         v1, v15 = evaluate(v, rho_eff_of(v, model, anc), cs, tab["lam"])
         print(f"| 구 v4 선택기 15장 (바닥 없는 ρ) | {v1:.2%} | {v15:.1%} | {model.rho(v).mean():.2f} |")
-    print(f"| **v5 추천 15장** | {rec['m1']:.2%} | {rec['m15']:.1%} | {np.mean(rec['rho']):.2f} |")
-    print(f"\n※ 위 확률은 모두 {NOTE}. 구 선택기의 번호도 v5 모형으로 평가한 값입니다.")
-    print(f"※ 평균 ρ 는 1.00 이 '평균 번호'이고 낮을수록 덜 몰리는 번호입니다. v5 의 ρ 는 {model.pi:g} 아래로 내려가지 않습니다.")
+    print(f"| **{rm.VERSION} 추천 15장** | {rec['m1']:.2%} | {rec['m15']:.1%} | {np.mean(rec['rho']):.2f} |")
+    print(f"\n※ 위 확률은 모두 {NOTE}. 구 선택기의 번호도 {rm.VERSION} 모형으로 평가한 값입니다.")
+    print(f"※ 평균 ρ 는 1.00 이 '평균 번호'이고 낮을수록 덜 몰리는 번호입니다. {rm.VERSION} 의 ρ 는 {model.pi:g} 아래로 내려가지 않습니다.")
     if rec.get("v4"):
         same = sorted(set(rec["v4"]) & set(rec["picks"]))
-        print(f"※ 구 v4 추천 15장: {', '.join(f'{x:,}' for x in rec['v4'])} (v4 자체 추정 {rec['v4_m15']:.1%}). v5 추천과 같은 번호 {len(same)}개.")
+        print(f"※ 구 v4 추천 15장: {', '.join(f'{x:,}' for x in rec['v4'])} (v4 자체 추정 {rec['v4_m15']:.1%}). {rm.VERSION} 추천과 같은 번호 {len(same)}개.")
     print("※ 가장 낮은 ρ 를 골라 쓰므로 추정 확률은 낙관적일 수 있습니다. 실제 당첨은 결과 뒤에 직접 확인해야 합니다.\n")
     Pp = p_matrix(rec["picks"], rec["rho_eff"], cs, tab["lam"])
     d_lo, d_hi = dependence_range(Pp)
-    print(f"- 번호 간 의존 범위: 커트라인 분포와 번호별 확률은 그대로 두고 '번호끼리 독립' 가정만 풀면 v5 15장은 {d_lo:.1%}~{d_hi:.1%} "
+    print(f"- 번호 간 의존 범위: 커트라인 분포와 번호별 확률은 그대로 두고 '번호끼리 독립' 가정만 풀면 {rm.VERSION} 15장은 {d_lo:.1%}~{d_hi:.1%} "
           f"(독립 가정 중심값 {rec['m15']:.1%}). 이웃·같은 끝자리의 양의 상관 가설을 두면 중심값보다 낮아질 수 있습니다 (15장 공동 결과 미관측).")
     hs, h_share, h_psum = high_lambda_sensitivity(rec["picks"], rec["rho_eff"], cs, tab["lam"])
     if h_share > 0:

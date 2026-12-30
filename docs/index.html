@@ -349,8 +349,10 @@ var VaultCore = (function () {
 
   function digit(x, k) { return Math.floor(x / POW[k]) % 10; }
 
-  // 반복 구조 범주 0~9 (model/rho_model.py 의 cat_of 와 같은 규칙)
-  function catOf(x, xMin) {
+  // 반복 구조 범주 0~11 (model/rho_model.py 의 cat_of 와 같은 규칙).
+  // 10·11 은 v5.1 에서 떼어 낸 범주: 일=백 반복이 0 인 번호(끝 세 자리 0X0)는 '일=백 1쌍'(1) → 10, '떨어진 반복 2쌍 이상'(7) → 11.
+  // nCat 이 10 이면 (범주를 나누기 전의 옛 data.json) 나누지 않는다.
+  function catOf(x, xMin, nCat) {
     if (x < xMin) return 0;
     var nd = String(x).length, d = [], k, i;
     for (k = 0; k < 7; k++) d.push(digit(x, k));
@@ -361,7 +363,12 @@ var VaultCore = (function () {
     for (i = 0; i < PAIRS.length; i++) {
       if (nd > PAIRS[i][1] && d[PAIRS[i][0]] === d[PAIRS[i][1]]) { if (first < 0) first = i; cnt++; }
     }
-    return cnt === 0 ? 0 : (cnt === 1 ? 1 + first : 7);
+    var c = cnt === 0 ? 0 : (cnt === 1 ? 1 + first : 7);
+    if (nCat !== 10 && d[0] === 0 && d[2] === 0) {
+      if (c === 1) return 10;
+      if (c === 7) return 11;
+    }
+    return c;
   }
 
   // 과밀 무늬 (rho_model.py 의 is_excluded 와 같은 규칙)
@@ -380,7 +387,7 @@ var VaultCore = (function () {
 
   function rhoRaw(x, T, xMin) {
     var d0 = x % 10, d1 = digit(x, 1), d2 = digit(x, 2), d3 = digit(x, 3);
-    var h = T.ht[d2 * 10 + d1] + T.tu[d1 * 10 + d0] + T.rep[catOf(x, xMin)];
+    var h = T.ht[d2 * 10 + d1] + T.tu[d1 * 10 + d0] + T.rep[catOf(x, xMin, T.rep.length)];
     if (T.use_th) h += T.th[d3 * 10 + d2];
     return T.pi + (1 - T.pi) * Math.exp(Math.max(-8, Math.min(8, h)));
   }
